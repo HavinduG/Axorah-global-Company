@@ -1,28 +1,18 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import {
-  Environment,
-  Float,
-  PerspectiveCamera,
-  ContactShadows,
-} from "@react-three/drei";
-import * as THREE from "three";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Plus, Minus, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { CapabilitiesHero } from "@/components/capabilities/CapabilitiesHero";
+import { ServiceCanvas } from "@/components/home/ServiceCanvas";
+import { SERVICE_PALETTES } from "@/components/home/ServiceScenes";
 import { AcfServiceItem, AcfServiceSection } from "@/lib/types";
 
 // --- Fallback colors for each service index (used when no color is provided by WP) ---
-const SERVICE_COLORS = [
-  "#3b82f6", // blue-500  – index 0
-  "#a855f7", // purple-500 – index 1
-  "#ec4899", // pink-500   – index 2
-  "#22c55e", // green-500  – index 3
-];
+// Accent per service, shared with the 3D scenes
+const SERVICE_COLORS = SERVICE_PALETTES.map((p) => p.a);
 
 // --- Fallback static services shown when WordPress data is unavailable ---
 const FALLBACK_SERVICES: AcfServiceItem[] = [
@@ -115,77 +105,6 @@ function parseIndustries(html: string) {
   return { intro, industries };
 }
 
-// --- 3D Scene Component ---
-const Scene = ({ activeIndex }: { activeIndex: number }) => {
-  const meshRef = useRef<THREE.Group>(null);
-
-  useFrame((_state, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += delta * 0.2;
-      meshRef.current.rotation.x += delta * 0.1;
-    }
-  });
-
-  const color = SERVICE_COLORS[activeIndex] ?? SERVICE_COLORS[0];
-
-  return (
-    <group ref={meshRef}>
-      <Float speed={2} rotationIntensity={1} floatIntensity={1}>
-        {activeIndex === 0 && (
-          <mesh>
-            <icosahedronGeometry args={[1.5, 0]} />
-            <meshStandardMaterial
-              color={color}
-              roughness={0.2}
-              metalness={0.8}
-              wireframe
-            />
-          </mesh>
-        )}
-        {activeIndex === 1 && (
-          <mesh>
-            <torusKnotGeometry args={[1, 0.35, 100, 32]} />
-            <meshStandardMaterial
-              color={color}
-              roughness={0.15}
-              metalness={0.9}
-            />
-          </mesh>
-        )}
-        {activeIndex === 2 && (
-          <mesh>
-            <sphereGeometry args={[1.5, 64, 64]} />
-            <meshStandardMaterial
-              color={color}
-              roughness={0.05}
-              metalness={1}
-              envMapIntensity={1.5}
-            />
-          </mesh>
-        )}
-        {(activeIndex === 3 || activeIndex > 3) && (
-          <mesh>
-            <boxGeometry args={[2, 2, 2]} />
-            <meshStandardMaterial
-              color={color}
-              roughness={0.2}
-              metalness={0.8}
-              wireframe
-            />
-          </mesh>
-        )}
-      </Float>
-      <ContactShadows
-        position={[0, -2.5, 0]}
-        opacity={0.5}
-        scale={10}
-        blur={2.5}
-        far={4}
-      />
-    </group>
-  );
-};
-
 // --- Props interface ---
 interface ServicesClientProps {
   services?: AcfServiceItem[];
@@ -254,9 +173,9 @@ export const ServicesClient = ({
   const finalCtaTitle = ctaSectionTitle || "Ready to Build Your Digital Growth System?";
   const finalCtaDesc = ctaDescription || "Whether you need a website, mobile app, custom software, SEO, social media marketing, paid advertising, creative design, or lead generation support, ZenonTec can help you build, launch, and grow with confidence.";
   const finalBtn1Text = btn1Text || "Start Your Project";
-  const finalBtn1Url = btn1Url || "/#contact";
+  const finalBtn1Url = btn1Url || "/contact";
   const finalBtn2Text = btn2Text || "View Our Work";
-  const finalBtn2Url = btn2Url || "/#work";
+  const finalBtn2Url = btn2Url || "/work";
 
   return (
     <div className="w-full bg-black text-white relative min-h-screen pb-24 overflow-hidden">
@@ -309,11 +228,11 @@ export const ServicesClient = ({
                     </span>
                   </div>
 
-                  <h2 className="text-4xl md:text-5xl lg:text-7xl font-bold leading-tight tracking-tight mb-8">
+                  <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl 2xl:text-7xl font-bold leading-tight tracking-tight mb-6 md:mb-8">
                     {service.service_title}
                   </h2>
 
-                  <p className="text-lg md:text-xl text-gray-300 font-light border-l-2 pl-6 border-white/10 mb-8 leading-relaxed">
+                  <p className="text-base sm:text-lg md:text-xl text-gray-300 font-light border-l-2 pl-4 sm:pl-6 border-white/10 mb-6 md:mb-8 leading-relaxed">
                     {service.service_short_description}
                   </p>
 
@@ -327,7 +246,7 @@ export const ServicesClient = ({
 
                 {/* Right/Visual Side - Dedicated Canvas per Section */}
                 <div className="w-full lg:w-1/2 flex items-center justify-center p-0 lg:p-0 z-0">
-                  <div className="relative w-full h-[350px] md:h-[450px] lg:h-[650px] rounded-[2rem] overflow-hidden border border-white/5 bg-gradient-to-br from-zinc-900 to-black shadow-2xl transition-all duration-700 ease-in-out">
+                  <div className="relative w-full h-[340px] sm:h-[420px] md:h-[480px] lg:h-[620px] rounded-[2rem] overflow-hidden border border-white/10 bg-gradient-to-br from-zinc-900 to-black shadow-2xl transition-all duration-700 ease-in-out">
                     {/* iOS-style header/notch simulation */}
                     <div className="absolute top-0 left-0 w-full h-12 border-b border-white/5 flex items-center px-6 gap-2 z-20 bg-black/50 backdrop-blur-md">
                       <div className="w-3 h-3 rounded-full bg-red-500/80" />
@@ -335,24 +254,8 @@ export const ServicesClient = ({
                       <div className="w-3 h-3 rounded-full bg-green-500/80" />
                     </div>
 
-                    {/* Three.js 3D Model */}
-                    <Canvas
-                      shadows
-                      className="w-full h-full pointer-events-none"
-                    >
-                      <PerspectiveCamera makeDefault position={[0, 0, 5]} />
-                      <ambientLight intensity={0.5} />
-                      <spotLight
-                        position={[10, 10, 10]}
-                        angle={0.15}
-                        penumbra={1}
-                        intensity={1}
-                        castShadow
-                      />
-                      <pointLight position={[-10, -10, -10]} intensity={0.5} />
-                      <Environment preset="city" />
-                      <Scene activeIndex={index} />
-                    </Canvas>
+                    {/* Service-specific 3D scene */}
+                    <ServiceCanvas index={index} />
 
                     {/* Visual Identifier Overlay */}
                     <div className="absolute bottom-4 left-4 lg:bottom-8 lg:left-8 z-20">
@@ -525,7 +428,7 @@ export const ServicesClient = ({
                       </div>
                       
                       {/* On desktop, show rotated title when collapsed. On mobile, always show horizontal title in header */}
-                      <div className="block lg:hidden text-lg font-semibold text-white whitespace-nowrap overflow-hidden text-ellipsis w-full text-left">
+                      <div className="block lg:hidden text-base sm:text-lg font-semibold text-white leading-snug w-full text-left">
                         {step.title}
                       </div>
                       

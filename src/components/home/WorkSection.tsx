@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AcfWorkTab } from "@/lib/types";
 
@@ -28,14 +28,13 @@ export const WorkSection = ({ workMainTitle, worksTabs }: WorkSectionProps) => {
 
     if (!worksTabs || worksTabs.length === 0) return null;
 
-    const currentWork = worksTabs[currentIndex];
 
     const handleDotClick = (index: number) => {
         setCurrentIndex(index);
     };
 
     return (
-        <section className="bg-black text-white py-16 md:py-24 px-6 lg:px-20 overflow-hidden relative min-h-screen flex items-center">
+        <section className="bg-black text-white py-16 md:py-24 px-6 lg:px-20 overflow-hidden relative lg:min-h-screen flex items-center">
             <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-12 lg:gap-24 items-center">
 
                 {/* Left Content: Description & Icon */}
@@ -44,45 +43,52 @@ export const WorkSection = ({ workMainTitle, worksTabs }: WorkSectionProps) => {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6 }}
-                        className="mb-8"
+                        viewport={{ once: true }}
+                        className="mb-6 md:mb-8"
                     >
-                        <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-2">
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-2">
                             {workMainTitle}
                         </h2>
                     </motion.div>
 
                     {/* Animate text content content change */}
-                    <div className="relative min-h-[500px] sm:min-h-[400px] lg:min-h-[400px]"> {/* Responsive min-height to prevent layout jump while allowing content to grow */}
-                        <AnimatePresence mode="wait">
+                    {/* All slides share one grid cell: the box is as tall as the tallest slide, so no jumps or empty gaps */}
+                    <div className="grid">
+                        {worksTabs.map((work, idx) => {
+                            const isActive = idx === currentIndex;
+                            return (
                             <motion.div
-                                key={currentIndex}
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 20 }}
+                                key={idx}
+                                initial={false}
+                                animate={{ opacity: isActive ? 1 : 0, x: isActive ? 0 : -20 }}
                                 transition={{ duration: 0.5, ease: "easeInOut" }}
-                                className="w-full"
+                                className="w-full [grid-area:1/1]"
+                                style={{ pointerEvents: isActive ? "auto" : "none" }}
+                                aria-hidden={!isActive}
                             >
-                                <div className="bg-white/5 border border-white/10 rounded-2xl p-6 md:p-8 backdrop-blur-sm shadow-xl h-full">
+                                <div className="bg-white/5 border border-white/10 rounded-2xl p-5 sm:p-6 md:p-8 backdrop-blur-sm shadow-xl h-full relative overflow-hidden">
+                                    <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-indigo-500/15 blur-3xl" />
                                     <div className="w-12 h-12 mb-6 bg-white/10 rounded-full flex items-center justify-center p-2.5">
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
-                                            src={currentWork.icon_image.url}
-                                            alt={currentWork.icon_image.alt}
+                                            src={work.icon_image.url}
+                                            alt={work.icon_image.alt}
                                             className="w-full h-full object-contain filter invert"
                                         />
                                     </div>
 
                                     <div
-                                        className="prose prose-invert prose-lg max-w-none text-gray-300 leading-relaxed"
-                                        dangerouslySetInnerHTML={{ __html: currentWork.work_description }}
+                                        className="relative prose prose-invert prose-sm sm:prose-base lg:prose-lg max-w-none text-gray-300 leading-relaxed"
+                                        dangerouslySetInnerHTML={{ __html: work.work_description }}
                                     />
                                 </div>
                             </motion.div>
-                        </AnimatePresence>
+                            );
+                        })}
                     </div>
 
                     {/* Navigation Dots */}
-                    <div className="flex gap-3 mt-8">
+                    <div className="flex gap-3 mt-6 md:mt-8">
                         {worksTabs.map((_, idx) => (
                             <button
                                 key={idx}
@@ -102,7 +108,7 @@ export const WorkSection = ({ workMainTitle, worksTabs }: WorkSectionProps) => {
 
 
                 {/* Right Content: Video Only */}
-                <div className="relative h-[350px] md:h-[500px] lg:h-[600px] w-full flex items-center justify-center">
+                <div className="relative aspect-[4/3] sm:aspect-video lg:aspect-auto lg:h-[600px] w-full flex items-center justify-center">
                     {worksTabs.map((work, idx) => {
                         const isActive = currentIndex === idx;
                         return (

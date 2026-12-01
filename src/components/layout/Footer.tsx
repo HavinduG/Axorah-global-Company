@@ -90,9 +90,9 @@ export const Footer = ({ acfData }: FooterProps) => {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-blue-900/50 to-transparent" />
 
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-20">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 md:gap-12 lg:gap-8 mb-12 md:mb-20">
           {/* Brand & Contact Column */}
-          <div className="lg:col-span-2 flex flex-col items-start justify-start">
+          <div className="col-span-2 flex flex-col items-start justify-start">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -171,7 +171,7 @@ export const Footer = ({ acfData }: FooterProps) => {
                               className="group-hover:scale-110 transition-transform"
                             />
                           )}
-                          <span className="text-sm group-hover:underline decoration-white/30 underline-offset-4">
+                          <span className="text-sm break-all sm:break-normal group-hover:underline decoration-white/30 underline-offset-4">
                             {contact.contact_details_}
                           </span>
                         </Link>
@@ -255,7 +255,7 @@ export const Footer = ({ acfData }: FooterProps) => {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.4 }}
-          className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-500"
+          className="pt-8 border-t border-white/10 flex flex-col-reverse md:flex-row items-center justify-between gap-5 md:gap-4 text-xs text-gray-500 text-center"
         >
           <p>
             © {new Date().getFullYear()} Axorah Global. All rights reserved.
@@ -268,7 +268,7 @@ export const Footer = ({ acfData }: FooterProps) => {
                   href={social.social_media_link || "#"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-white transition-colors flex items-center gap-2 group"
+                  className="text-gray-400 hover:text-white transition-colors flex items-center justify-center gap-2 group w-10 h-10 rounded-full border border-white/10 hover:border-white/30 hover:bg-white/5"
                   aria-label="Social Link"
                 >
                   {social.social_media_icon?.url ? (

@@ -1,14 +1,9 @@
 "use client";
 
-import React, { useRef, useLayoutEffect, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import {
-  Environment,
-  Float,
-  PerspectiveCamera,
-  ContactShadows,
-} from "@react-three/drei";
-import * as THREE from "three";
+import React, { useRef, useLayoutEffect, useState, useEffect } from "react";
+import { Canvas } from "@react-three/fiber";
+import { Environment, PerspectiveCamera } from "@react-three/drei";
+import { ServiceScenes, SERVICE_PALETTES } from "./ServiceScenes";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "framer-motion";
@@ -20,7 +15,7 @@ import { AcfServiceItem } from "@/lib/types";
 gsap.registerPlugin(ScrollTrigger);
 
 // Fallback color palette per service index
-const SERVICE_COLORS = ["#3b82f6", "#a855f7", "#ec4899", "#22c55e"];
+const SERVICE_COLORS = SERVICE_PALETTES.map((p) => p.a);
 
 // Fallback static services if no WordPress data provided
 const FALLBACK_SERVICES: AcfServiceItem[] = [
@@ -72,81 +67,6 @@ function extractParagraphs(html: string): string[] {
   return paragraphs.length > 0 ? paragraphs : [stripHtml(html)];
 }
 
-// --- 3D Scene Component ---
-const Scene = ({
-  activeIndex,
-  color,
-}: {
-  activeIndex: number;
-  color: string;
-}) => {
-  const meshRef = useRef<THREE.Group>(null);
-
-  useFrame((_state, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += delta * 0.2;
-      meshRef.current.rotation.x += delta * 0.1;
-    }
-  });
-
-  return (
-    <group ref={meshRef}>
-      <Float speed={2} rotationIntensity={1} floatIntensity={1}>
-        {activeIndex === 0 && (
-          <mesh>
-            <icosahedronGeometry args={[1.5, 0]} />
-            <meshStandardMaterial
-              color={color}
-              roughness={0.2}
-              metalness={0.8}
-              wireframe
-            />
-          </mesh>
-        )}
-        {activeIndex === 1 && (
-          <mesh>
-            <torusKnotGeometry args={[1, 0.35, 100, 32]} />
-            <meshStandardMaterial
-              color={color}
-              roughness={0.15}
-              metalness={0.9}
-            />
-          </mesh>
-        )}
-        {activeIndex === 2 && (
-          <mesh>
-            <sphereGeometry args={[1.5, 64, 64]} />
-            <meshStandardMaterial
-              color={color}
-              roughness={0.05}
-              metalness={1}
-              envMapIntensity={1.5}
-            />
-          </mesh>
-        )}
-        {(activeIndex === 3 || activeIndex > 3) && (
-          <mesh>
-            <boxGeometry args={[2, 2, 2]} />
-            <meshStandardMaterial
-              color={color}
-              roughness={0.2}
-              metalness={0.8}
-              wireframe
-            />
-          </mesh>
-        )}
-      </Float>
-      <ContactShadows
-        position={[0, -2.5, 0]}
-        opacity={0.5}
-        scale={10}
-        blur={2.5}
-        far={4}
-      />
-    </group>
-  );
-};
-
 // --- Props ---
 interface InteractiveScrollLayoutProps {
   services?: AcfServiceItem[];
@@ -164,6 +84,18 @@ export const InteractiveScrollLayout = ({
     services && services.length > 0 ? services : FALLBACK_SERVICES;
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const activePalette =
+    SERVICE_PALETTES[activeIndex % SERVICE_PALETTES.length];
+
+  // Only mount the WebGL scene where it is visible (lg and up)
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
   >({});
@@ -225,14 +157,14 @@ export const InteractiveScrollLayout = ({
       </div>
 
       {/* Section Header */}
-      <div className="px-6 lg:px-20 pt-12 pb-12 flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8">
+      <div className="px-6 lg:px-20 pt-12 pb-8 lg:pb-12 flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8">
         <div className="max-w-4xl">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="text-5xl md:text-7xl font-bold tracking-tighter text-white mb-6"
+            className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tighter text-white mb-6"
           >
             {sectionTitle ? (
               <>{sectionTitle}</>
@@ -249,7 +181,7 @@ export const InteractiveScrollLayout = ({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-              className="text-lg md:text-xl text-[#a1a1aa] font-light leading-relaxed prose prose-invert prose-p:my-2"
+              className="text-base sm:text-lg md:text-xl text-[#a1a1aa] font-light leading-relaxed prose prose-invert prose-p:my-2 max-w-none"
               dangerouslySetInnerHTML={{ __html: sectionDescription }}
             />
           )}
@@ -258,8 +190,17 @@ export const InteractiveScrollLayout = ({
 
       <div className="flex flex-col lg:flex-row-reverse">
         {/* Right Column: 3D Canvas (Sticky) - First in DOM for correct Mobile Stack */}
-        <div className="w-full lg:w-1/2 h-[50vh] lg:h-screen sticky top-0 lg:top-0 items-center justify-center p-4 lg:p-12 bg-zinc-950 border-l border-white/5 z-0 lg:flex">
-          <div className="relative w-full h-full max-h-200 rounded-[2rem] overflow-hidden border border-white/5 bg-linear-to-br from-zinc-900 to-black shadow-2xl transition-all duration-700 ease-in-out">
+        <div className="hidden lg:flex w-full lg:w-1/2 lg:h-screen lg:sticky lg:top-0 items-center justify-center p-4 lg:p-12 bg-zinc-950 border-l border-white/5 z-0">
+          <div className="relative w-full h-full max-h-200 rounded-[2rem] overflow-hidden border border-white/10 bg-linear-to-br from-zinc-900 to-black shadow-2xl transition-all duration-700 ease-in-out">
+            {/* Colour glow that follows the active service */}
+            <div
+              aria-hidden
+              className="absolute inset-0 transition-[background] duration-1000"
+              style={{
+                background: `radial-gradient(circle at 35% 40%, ${activePalette.a}33, transparent 55%), radial-gradient(circle at 70% 70%, ${activePalette.b}26, transparent 50%)`,
+              }}
+            />
+            <div aria-hidden className="absolute inset-0 bg-grid-fade opacity-60" />
             {/* iOS-style header/notch simulation */}
             <div className="absolute top-0 left-0 w-full h-12 border-b border-white/5 flex items-center px-6 gap-2 z-20 bg-black/50 backdrop-blur-md">
               <div className="w-3 h-3 rounded-full bg-red-500/80" />
@@ -267,25 +208,17 @@ export const InteractiveScrollLayout = ({
               <div className="w-3 h-3 rounded-full bg-green-500/80" />
             </div>
 
-            <Canvas shadows className="w-full h-full">
-              <PerspectiveCamera makeDefault position={[0, 0, 5]} />
-              <ambientLight intensity={0.5} />
-              <spotLight
-                position={[10, 10, 10]}
-                angle={0.15}
-                penumbra={1}
-                intensity={1}
-                castShadow
-              />
-              <pointLight position={[-10, -10, -10]} intensity={0.5} />
-
+            {isDesktop && (
+            <Canvas className="w-full h-full" dpr={[1, 1.75]}>
+              <PerspectiveCamera makeDefault position={[0, 0, 6.2]} fov={45} />
+              <ambientLight intensity={0.4} />
+              <pointLight position={[-4, 3, 4]} intensity={30} color={activePalette.a} />
+              <pointLight position={[4, -2, 3]} intensity={25} color={activePalette.b} />
+              <directionalLight position={[0, 5, 5]} intensity={0.8} />
               <Environment preset="city" />
-
-              <Scene
-                activeIndex={activeIndex}
-                color={SERVICE_COLORS[activeIndex] ?? SERVICE_COLORS[0]}
-              />
+              <ServiceScenes activeIndex={activeIndex} />
             </Canvas>
+            )}
 
             {/* Visual Identifier Overlay */}
             <div className="absolute bottom-4 left-4 lg:bottom-8 lg:left-8 z-20">
@@ -300,7 +233,7 @@ export const InteractiveScrollLayout = ({
         </div>
 
         {/* Left Column: Content (Scrolling) - Second in DOM */}
-        <div className="w-full lg:w-1/2 flex flex-col z-10 relative bg-transparent lg:bg-black pointer-events-none lg:pointer-events-auto">
+        <div className="w-full lg:w-1/2 flex flex-col gap-5 lg:gap-0 px-4 sm:px-6 lg:px-0 pb-12 lg:pb-0 z-10 relative bg-black">
           {serviceData.map((service, index) => {
             const serviceId = service.service_title
               .toLowerCase()
@@ -313,20 +246,25 @@ export const InteractiveScrollLayout = ({
             return (
               <div
                 key={serviceId}
-                className="service-section min-h-[80vh] lg:min-h-screen flex flex-col justify-center px-6 lg:px-20 py-24 border-l-0 lg:border-l border-white/5"
+                className="service-section lg:min-h-screen flex flex-col justify-center lg:px-12 xl:px-20 lg:py-24 border-l-0 lg:border-l border-white/5"
                 data-index={index}
               >
                 {/* Text Card */}
                 <div
                   className={cn(
-                    "transition-opacity duration-500 ease-in-out pointer-events-auto",
-                    "bg-black/80 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none rounded-2xl p-6 lg:p-0 border border-white/10 lg:border-none",
+                    "relative overflow-hidden transition-all duration-500 ease-in-out",
+                    "bg-zinc-950 lg:bg-transparent rounded-3xl p-6 sm:p-8 lg:p-0 border border-white/10 lg:border-none",
                     index === activeIndex
-                      ? "opacity-100 blur-0"
-                      : "opacity-30 blur-sm",
+                      ? "lg:opacity-100 lg:blur-0"
+                      : "lg:opacity-30 lg:blur-sm",
                   )}
                 >
-                  <div className="flex items-center gap-4 mb-6">
+                  <div
+                    aria-hidden
+                    className="lg:hidden pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl opacity-25"
+                    style={{ backgroundColor: color }}
+                  />
+                  <div className="relative flex items-center gap-4 mb-5 lg:mb-6">
                     <div
                       className="h-0.5 w-12"
                       style={{ backgroundColor: color }}
@@ -336,16 +274,16 @@ export const InteractiveScrollLayout = ({
                     </span>
                   </div>
 
-                  <h2 className="text-3xl md:text-6xl font-bold leading-tight tracking-tight mb-6">
+                  <h2 className="relative text-[1.75rem] sm:text-4xl md:text-5xl xl:text-6xl font-bold leading-tight tracking-tight mb-4 lg:mb-6">
                     {service.service_title}
                   </h2>
 
-                  <p className="text-lg md:text-xl text-gray-300 font-light lg:border-l-2 lg:pl-6 border-white/10 mb-8">
+                  <p className="relative text-base sm:text-lg md:text-xl text-gray-300 font-light lg:border-l-2 lg:pl-6 border-white/10 mb-6 lg:mb-8">
                     {service.service_short_description}
                   </p>
 
                   {/* Full content */}
-                  <div className="prose prose-invert max-w-none text-gray-400 text-sm leading-relaxed">
+                  <div className="relative prose prose-invert max-w-none text-gray-400 text-sm leading-relaxed">
                     <p className="mb-4">{paragraphs[0]}</p>
 
                     {expandedSections[serviceId] && (
@@ -366,12 +304,12 @@ export const InteractiveScrollLayout = ({
 
                   <button
                     onClick={() => toggleExpanded(serviceId)}
-                    className="text-gray-400 hover:text-white text-sm font-medium underline underline-offset-4 mb-8 transition-colors"
+                    className="relative block text-gray-400 hover:text-white text-sm font-medium underline underline-offset-4 mb-6 lg:mb-8 transition-colors"
                   >
                     {expandedSections[serviceId] ? "See less" : "See more"}
                   </button>
 
-                  <Link href="/capabilities">
+                  <Link href="/services" className="relative block w-fit">
                     <button className="group w-fit flex items-center gap-2 px-6 py-3 rounded-full border border-white/20 hover:bg-white hover:text-black transition-all duration-300">
                       <span>Explore Service</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

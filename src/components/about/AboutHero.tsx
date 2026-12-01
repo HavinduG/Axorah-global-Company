@@ -229,7 +229,7 @@ interface AboutHeroProps {
 
 export const AboutHero = ({ mainTitle, sectionTitle, smallDescription }: AboutHeroProps) => {
     return (
-        <div className="relative w-full h-[60vh] min-h-[500px] max-h-[800px] bg-black overflow-hidden flex items-center justify-center border-b border-white/5">
+        <div className="relative w-full min-h-[85svh] md:min-h-[500px] md:h-[60vh] md:max-h-[800px] bg-black overflow-hidden flex items-center justify-center border-b border-white/5 pt-24 pb-16 md:py-0">
             {/* 3D Canvas Background STRICTLY PURE BLACK */}
             <div className="absolute inset-0 z-0 bg-black">
                 <Canvas>
@@ -240,12 +240,12 @@ export const AboutHero = ({ mainTitle, sectionTitle, smallDescription }: AboutHe
 
             {/* Content Overlay */}
             {/* pointer-events-none ensures we don't block mouse movements intended for the 3D synapse layer */}
-            <div className="relative z-20 flex flex-col items-center justify-center text-center px-6 mt-16 max-w-5xl mx-auto pointer-events-none">
+            <div className="relative z-20 flex flex-col items-center justify-center text-center px-5 sm:px-6 md:mt-16 max-w-5xl mx-auto pointer-events-none">
                 <motion.span
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6 }}
-                    className="text-sm md:text-base font-medium tracking-widest text-gray-300 uppercase mb-6"
+                    className="text-xs sm:text-sm md:text-base font-medium tracking-widest text-gray-300 uppercase mb-4 md:mb-6"
                 >
                     {mainTitle}
                 </motion.span>
@@ -254,7 +254,7 @@ export const AboutHero = ({ mainTitle, sectionTitle, smallDescription }: AboutHe
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.2 }}
-                    className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter text-white mb-8 leading-[1.1]"
+                    className="text-[2rem] sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter mb-6 md:mb-8 leading-[1.1] text-gradient-animated"
                 >
                     {sectionTitle}
                 </motion.h1>

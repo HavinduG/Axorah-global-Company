@@ -203,7 +203,7 @@ export const Contact3DHero = () => {
     };
 
     return (
-        <section className="relative w-full min-h-[100vh] bg-black overflow-hidden flex items-center justify-center pt-24 pb-12">
+        <section className="relative w-full min-h-[100svh] bg-black overflow-hidden flex items-center justify-center pt-24 pb-12">
             {/* 3D Canvas Background (Gravity Well) */}
             <div className="absolute inset-0 z-0">
                 <Canvas>
@@ -224,7 +224,7 @@ export const Contact3DHero = () => {
                     transition={{ duration: 0.8, ease: "easeOut" }}
                     className="text-center mb-10"
                 >
-                    <h1 className="text-5xl md:text-6xl font-bold tracking-tighter text-white mb-4">
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tighter mb-4 text-gradient-animated">
                         Send a <span className="text-[#a78bfa]">Message</span>
                     </h1>
                     <p className="text-gray-400 font-light">

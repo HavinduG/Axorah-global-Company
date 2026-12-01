@@ -17,8 +17,6 @@ export const FeedbackSection = ({
   subtitle = "We’re true partners not vendors. Our relationships with our clients are long term and rewarding don’t take our word for it.",
   feedbacks = [],
 }: FeedbackSectionProps) => {
-  if (!feedbacks || feedbacks.length === 0) return null;
-
   const [activeIndex, setActiveIndex] = useState(0);
 
   // Ensure we have at least 3 items to show left/center/right for the 3D effect
@@ -88,17 +86,21 @@ export const FeedbackSection = ({
     },
   };
 
+  // Early return must come after all hooks (Rules of Hooks)
+  if (!feedbacks || feedbacks.length === 0) return null;
+
   return (
-    <section className="bg-black text-white py-24 relative overflow-hidden">
+    <section className="bg-black text-white py-16 md:py-24 relative overflow-hidden">
+      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 w-[90vw] max-w-[700px] h-[300px] rounded-full bg-indigo-600/10 blur-[120px]" />
       <div className="max-w-7xl mx-auto px-6 lg:px-20">
         {/* Header */}
-        <div className="text-center mb-20">
+        <div className="text-center mb-10 md:mb-20 relative">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="text-4xl md:text-5xl font-bold tracking-tight mb-6 bg-linear-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent"
+            className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4 md:mb-6 bg-linear-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent"
           >
             {title}
           </motion.h2>
@@ -107,7 +109,7 @@ export const FeedbackSection = ({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-lg text-gray-400 max-w-2xl mx-auto font-light leading-relaxed"
+            className="text-base md:text-lg text-gray-400 max-w-2xl mx-auto font-light leading-relaxed"
           >
             {subtitle}
           </motion.p>
@@ -115,7 +117,7 @@ export const FeedbackSection = ({
       </div>
 
       {/* Slider / Marquee */}
-      <div className="relative w-full mt-6 max-w-7xl mx-auto px-6 lg:px-20 h-95 md:h-80 flex items-center justify-center">
+      <div className="relative w-full mt-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-20 h-[420px] sm:h-95 md:h-80 flex items-center justify-center touch-pan-y">
         {displayFeedbacks.map((item, index) => {
           const state = getCardState(index);
           return (
@@ -140,14 +142,14 @@ export const FeedbackSection = ({
                 }
               }}
               className={cn(
-                "absolute h-full w-[320px] sm:w-100 md:w-112.5",
+                "absolute h-full w-[min(86vw,340px)] sm:w-100 md:w-112.5",
                 state === "active"
                   ? "cursor-grab active:cursor-grabbing"
                   : "cursor-pointer",
               )}
             >
               {/* Card Background & Border Effect */}
-              <div className="absolute inset-0 bg-[#0a0a0a] rounded-2xl border border-white/5 shadow-2xl" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#111114] to-[#0a0a0a] rounded-2xl border border-white/10 shadow-2xl" />
               <div className="relative h-full p-6 md:p-8 flex flex-col justify-between">
                 {/* Decorative Quote Icon Top Right */}
                 <div className="absolute top-6 right-6 text-[#1a1a1a] pointer-events-none">
@@ -163,7 +165,7 @@ export const FeedbackSection = ({
 
                 {/* Feedback Text */}
                 <div className="mb-6 relative z-10">
-                  <p className="text-[#a1a1aa] text-base md:text-lg leading-relaxed font-light italic pr-8">
+                  <p className="text-[#a1a1aa] text-[15px] md:text-lg leading-relaxed font-light italic pr-6 md:pr-8 line-clamp-[9] md:line-clamp-none">
                     &quot;{item.client_feedback}&quot;
                   </p>
                 </div>
@@ -195,7 +197,7 @@ export const FeedbackSection = ({
 
       {/* Pagination Dots */}
       {total > 1 && (
-        <div className="flex justify-center gap-3 mt-12">
+        <div className="flex justify-center gap-3 mt-8 md:mt-12">
           {displayFeedbacks.map((_, idx) => (
             <button
               key={idx}

@@ -108,7 +108,7 @@ export const ShortSection = ({
   const displayTitle = title || "Design smart | Deliver fast";
 
   return (
-    <section className="relative bg-black text-white py-32 md:py-48 overflow-hidden min-h-[70vh] flex flex-col items-center justify-center">
+    <section className="relative bg-black text-white py-24 md:py-48 overflow-hidden min-h-[60vh] md:min-h-[70vh] flex flex-col items-center justify-center">
       {/* 3D Generative Background Scene */}
       <div className="absolute inset-0 z-0 opacity-80 pointer-events-none">
         <Canvas camera={{ position: [0, 0, 7], fov: 45 }}>
@@ -127,7 +127,7 @@ export const ShortSection = ({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-medium tracking-tight mb-6 leading-tight text-balance whitespace-normal md:whitespace-nowrap px-2"
+          className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-medium tracking-tight mb-6 leading-tight text-balance px-2 text-gradient-animated"
           style={{ textShadow: "0px 4px 20px rgba(0, 0, 0, 0.9)" }}
         >
           {displayTitle}
@@ -153,13 +153,13 @@ export const ShortSection = ({
           className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto px-4"
         >
           <Link
-            href="/#start"
-            className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition-colors text-sm border border-transparent text-center shadow-[0_0_20px_rgba(255,255,255,0.1)]"
+            href="/work"
+            className="btn-shine w-full sm:w-auto px-8 py-3.5 rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition-colors text-sm border border-transparent text-center shadow-[0_0_20px_rgba(255,255,255,0.1)]"
           >
             Start for work
           </Link>
           <Link
-            href="/#contact"
+            href="/contact"
             className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-zinc-900/80 text-white font-semibold hover:bg-zinc-800 transition-colors text-sm backdrop-blur-md border border-white/20 text-center shadow-[0_0_20px_rgba(0,0,0,0.5)]"
           >
             {ctaButtonText || "Book a Free Consultation"}

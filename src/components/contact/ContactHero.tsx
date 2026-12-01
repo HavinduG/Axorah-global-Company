@@ -54,11 +54,11 @@ export const ContactHero = ({ acfData }: ContactHeroProps) => {
         <section
             ref={containerRef}
             onMouseMove={handleMouseMove}
-            className="relative w-full min-h-screen bg-black overflow-hidden flex flex-col items-center pt-32 pb-20 justify-center"
+            className="relative w-full min-h-screen bg-black overflow-hidden flex flex-col items-center pt-28 md:pt-32 pb-16 md:pb-20 justify-center"
         >
             {/* Dynamic Interactive Glow */}
             <motion.div
-                className="absolute w-[800px] h-[800px] rounded-full bg-[#a78bfa]/10 blur-[150px] pointer-events-none"
+                className="absolute w-[120vw] h-[120vw] max-w-[800px] max-h-[800px] rounded-full bg-[#a78bfa]/10 blur-[150px] pointer-events-none"
                 animate={{
                     x: mousePosition.x - 400,
                     y: mousePosition.y - 400,
@@ -81,7 +81,7 @@ export const ContactHero = ({ acfData }: ContactHeroProps) => {
                     <span className="text-sm md:text-base font-medium tracking-widest text-[#a78bfa] uppercase mb-6 flex items-center gap-2">
                         <span className="w-10 h-[1px] bg-[#a78bfa]"></span> Contact Us
                     </span>
-                    <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter text-white mb-8 leading-[1.05]">
+                    <h1 className="text-[2.5rem] sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tighter text-white mb-6 md:mb-8 leading-[1.05]">
                         Let's Work <br />
                         <span className="text-[#a78bfa]">
                             Together.

@@ -39,7 +39,7 @@ export const WorkGrid = ({ projects }: WorkGridProps) => {
     };
 
     return (
-        <section className="bg-black py-24 px-6 lg:px-20 min-h-screen">
+        <section className="bg-black py-16 md:py-24 px-5 sm:px-6 lg:px-20 min-h-screen">
             <div className="max-w-7xl mx-auto w-full">
 
                 <motion.div
@@ -49,7 +49,7 @@ export const WorkGrid = ({ projects }: WorkGridProps) => {
                     transition={{ duration: 0.6 }}
                     className="mb-16 md:mb-24"
                 >
-                    <h2 className="text-4xl md:text-6xl font-medium tracking-tight text-white mb-6">
+                    <h2 className="text-3xl sm:text-4xl md:text-6xl font-medium tracking-tight text-white mb-4 md:mb-6">
                         All Projects
                     </h2>
                     <p className="text-gray-400 max-w-2xl text-lg lg:text-xl">

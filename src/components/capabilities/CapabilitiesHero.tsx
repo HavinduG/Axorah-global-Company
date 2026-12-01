@@ -178,7 +178,7 @@ export const CapabilitiesHero = ({
   sectionDescription?: string;
 }) => {
   return (
-    <div className="relative w-full h-[50vh] min-h-100 max-h-150 overflow-hidden flex items-center justify-center border-b border-white/5 bg-black">
+    <div className="relative w-full min-h-[70svh] md:min-h-100 md:h-[50vh] md:max-h-150 pt-24 pb-14 md:py-0 overflow-hidden flex items-center justify-center border-b border-white/5 bg-black">
       {/* 3D Canvas Background */}
       <div className="absolute inset-0 z-0">
         <Canvas>
@@ -191,12 +191,12 @@ export const CapabilitiesHero = ({
       <div className="absolute inset-0 bg-linear-to-t from-black via-black/40 to-transparent z-10 pointer-events-none" />
 
       {/* Content Overlay */}
-      <div className="relative z-20 flex flex-col items-center justify-center text-center px-6 mt-16 max-w-5xl mx-auto pointer-events-none">
+      <div className="relative z-20 flex flex-col items-center justify-center text-center px-5 sm:px-6 md:mt-16 max-w-5xl mx-auto pointer-events-none">
         <motion.h1
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-          className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter text-white mb-6 leading-[1.1]"
+          className="text-[2rem] sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter mb-5 md:mb-6 leading-[1.1] text-gradient-animated"
         >
           {sectionTitle || "Our Capabilities"}
         </motion.h1>
@@ -205,7 +205,7 @@ export const CapabilitiesHero = ({
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-          className="text-base md:text-lg lg:text-xl text-[#a1a1aa] max-w-3xl font-light leading-relaxed prose prose-invert prose-p:my-2"
+          className="text-[15px] sm:text-base md:text-lg lg:text-xl text-[#a1a1aa] max-w-3xl font-light leading-relaxed prose prose-invert prose-p:my-2"
           dangerouslySetInnerHTML={{
             __html:
               sectionDescription ||

@@ -87,14 +87,17 @@ export const AboutSection = ({
             {aboutSmallDescription}
           </p>
 
-          <button className="group flex items-center gap-3 text-white border-b border-white pb-1 w-fit hover:opacity-70 transition-opacity">
+          <Link
+            href={buttonLinkAbout || "/about"}
+            className="group flex items-center gap-3 text-white border-b border-white pb-1 w-fit hover:opacity-70 transition-opacity"
+          >
             <span className="text-base md:text-lg">{buttonAbout}</span>
             <ArrowRight className="w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-2 transition-transform" />
-          </button>
+          </Link>
         </div>
 
         {/* Right Scroll Track */}
-        <div className="w-full lg:w-[55%] lg:h-full lg:absolute lg:right-0 lg:top-0 flex items-center overflow-x-auto lg:overflow-visible hide-scrollbar pb-12 lg:pb-0">
+        <div className="w-full lg:w-[55%] lg:h-full lg:absolute lg:right-0 lg:top-0 flex items-center overflow-x-auto lg:overflow-visible hide-scrollbar snap-x snap-mandatory lg:snap-none scroll-px-6 pb-6 lg:pb-0">
           <div
             ref={scrollContainerRef}
             className="flex flex-row gap-4 px-6 lg:px-0 lg:gap-12 lg:pl-12"
@@ -102,7 +105,7 @@ export const AboutSection = ({
             {aboutSmallImages?.map((item, index) => (
               <div
                 key={index}
-                className="w-[85vw] md:w-[60vw] lg:w-[25vw] flex-shrink-0 group relative block"
+                className="w-[78vw] sm:w-[60vw] md:w-[45vw] lg:w-[25vw] flex-shrink-0 group relative block snap-start"
               >
                 <Link href="/about" className="block w-full h-full">
                   <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-zinc-900 relative border border-white/10 mb-0">
@@ -118,9 +121,9 @@ export const AboutSection = ({
                     </div>
 
                     {/* Description Overlay - Appears on Hover */}
-                    <div className="absolute bottom-0 left-0 w-full p-6 z-30 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
+                    <div className="absolute bottom-0 left-0 w-full p-4 lg:p-6 z-30 lg:opacity-0 lg:group-hover:opacity-100 transition-all duration-500 lg:translate-y-4 lg:group-hover:translate-y-0">
                       <div className="bg-black/40 backdrop-blur-md border border-white/10 p-4 rounded-xl">
-                        <p className="text-gray-200 text-sm leading-relaxed">
+                        <p className="text-gray-200 text-[13px] lg:text-sm leading-relaxed line-clamp-4">
                           {(() => {
                             const cleanText = (
                               item.image_descripation || ""
@@ -153,7 +156,7 @@ export const AboutSection = ({
               </div>
             ))}
             {/* Spacer for end of scroll */}
-            <div className="w-20 hidden lg:block flex-shrink-0" />
+            <div className="w-2 lg:w-20 flex-shrink-0" />
           </div>
         </div>
       </div>
