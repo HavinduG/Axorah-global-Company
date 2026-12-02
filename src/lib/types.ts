@@ -1,3 +1,5 @@
+import type { AcfMediaValue } from "@/components/ui/AcfMedia";
+
 export interface AcfNavBarItem {
   acf_fc_layout: string;
   menu_page_name: string;
@@ -75,17 +77,14 @@ export interface AcfWorkTab {
     alt: string;
   };
   work_description: string;
-  project_short_video: {
-    url: string;
-  };
+  /** ACF file field: can be an image or a video. */
+  project_short_video: AcfMediaValue;
 }
 
 export interface AcfAboutImageItem {
   acf_fc_layout: string;
-  about_image: {
-    url: string;
-    mime_type: string;
-  };
+  /** ACF file field: can be an image or a video. */
+  about_image: AcfMediaValue;
   image_title: string;
   image_descripation: string;
 }

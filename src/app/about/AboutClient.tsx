@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { AcfAboutImageItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { AboutHero } from "@/components/about/AboutHero";
+import { AcfMedia } from "@/components/ui/AcfMedia";
 
 interface AboutClientProps {
     mainTitle: string;
@@ -54,13 +55,11 @@ export default function AboutClient({
                             {/* Visual/Video Side */}
                             <div className="w-full lg:w-1/2 flex items-center justify-center relative">
                                 <div className="relative w-full aspect-[4/3] rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl group">
-                                    <video
-                                        className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
-                                        src={item.about_image.url}
-                                        muted
-                                        loop
-                                        playsInline
-                                        autoPlay
+                                    <AcfMedia
+                                        media={item.about_image}
+                                        alt={item.image_title}
+                                        sizes="(min-width: 1024px) 50vw, 100vw"
+                                        className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
                                     />
                                     <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors duration-500 z-10 pointer-events-none" />
                                 </div>

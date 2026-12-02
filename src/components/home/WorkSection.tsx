@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AcfWorkTab } from "@/lib/types";
+import { AcfMedia } from "@/components/ui/AcfMedia";
 
 const AUTO_SLIDE_INTERVAL = 6000; // 6 seconds
 
@@ -71,8 +72,8 @@ export const WorkSection = ({ workMainTitle, worksTabs }: WorkSectionProps) => {
                                     <div className="w-12 h-12 mb-6 bg-white/10 rounded-full flex items-center justify-center p-2.5">
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
-                                            src={work.icon_image.url}
-                                            alt={work.icon_image.alt}
+                                            src={work.icon_image?.url}
+                                            alt={work.icon_image?.alt || ""}
                                             className="w-full h-full object-contain filter invert"
                                         />
                                     </div>
@@ -126,15 +127,13 @@ export const WorkSection = ({ workMainTitle, worksTabs }: WorkSectionProps) => {
                             >
                                 {/* Main Card */}
                                 <div className="relative z-10 w-full h-full rounded-3xl overflow-hidden border border-white/10 shadow-2xl group">
-                                    {/* Video */}
-                                    <video
-                                        className="w-full h-full object-cover"
-                                        src={work.project_short_video.url}
-                                        autoPlay
-                                        muted
-                                        loop
-                                        playsInline
-                                        preload="auto"
+                                    {/* Image or Video (only the active slide plays) */}
+                                    <AcfMedia
+                                        media={work.project_short_video}
+                                        active={isActive}
+                                        priority={idx === 0}
+                                        sizes="(min-width: 1024px) 50vw, 100vw"
+                                        className="absolute inset-0 w-full h-full object-cover"
                                     />
                                     <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors duration-500 pointer-events-none" />
                                 </div>

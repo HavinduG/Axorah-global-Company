@@ -7,6 +7,7 @@ import { ArrowRight, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { AcfAboutImageItem } from "@/lib/types";
+import { AcfMedia } from "@/components/ui/AcfMedia";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -139,17 +140,14 @@ export const AboutSection = ({
                       </div>
                     </div>
 
-                    {/* Video */}
-                    {item.about_image?.url && (
-                      <video
-                        className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
-                        src={item.about_image.url}
-                        muted
-                        loop
-                        playsInline
-                        autoPlay
-                      />
-                    )}
+                    {/* Image or Video */}
+                    <AcfMedia
+                      media={item.about_image}
+                      alt={item.image_title}
+                      sizes="(min-width: 1024px) 25vw, (min-width: 768px) 45vw, 78vw"
+                      priority={index === 0}
+                      className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+                    />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 pointer-events-none" />
                   </div>
                 </Link>
