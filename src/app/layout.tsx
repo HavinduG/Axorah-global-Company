@@ -1,12 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import { Footer } from "@/components/layout/Footer";
 import { SiteEffects } from "@/components/layout/SiteEffects";
 import { getHomePageData } from "@/lib/api";
 
 const GTM_IDS = ["GTM-PKKB5QV9", "GTM-WHRMTZM2"];
+
+const GTM_INIT = `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});`;
 
 const geistSans =Geist({
   variable: "--font-geist-sans",
@@ -58,20 +62,17 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Google Tag Manager */}
-        <Script id="gtm-init" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});`}
-        </Script>
+        {/* Google Tag Manager. Plain tags rather than next/script, so they are in
+            the server HTML where Google's installation check can find them.
+            Both containers share one dataLayer and one gtm.js start event;
+            React de-duplicates async scripts by src. */}
+        <script id="gtm-init" dangerouslySetInnerHTML={{ __html: GTM_INIT }} />
         {GTM_IDS.map((id) => (
-        <Script
-          key={id}
-          id={`gtm-script-${id}`}
-          strategy="afterInteractive"
-          src={`https://www.googletagmanager.com/gtm.js?id=${id}`}
-        />
+          <script
+            key={id}
+            async
+            src={`https://www.googletagmanager.com/gtm.js?id=${id}`}
+          />
         ))}
       </head>
       <body
