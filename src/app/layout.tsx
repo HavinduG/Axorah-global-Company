@@ -6,7 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SiteEffects } from "@/components/layout/SiteEffects";
 import { getHomePageData } from "@/lib/api";
 
-const GTM_ID = "GTM-PKKB5QV9";
+const GTM_IDS = ["GTM-PKKB5QV9", "GTM-WHRMTZM2"];
 
 const geistSans =Geist({
   variable: "--font-geist-sans",
@@ -65,23 +65,29 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});`}
         </Script>
+        {GTM_IDS.map((id) => (
         <Script
-          id="gtm-script"
+          key={id}
+          id={`gtm-script-${id}`}
           strategy="afterInteractive"
-          src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
+          src={`https://www.googletagmanager.com/gtm.js?id=${id}`}
         />
+        ))}
       </head>
       <body
         suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <noscript>
+          {GTM_IDS.map((id) => (
           <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            key={id}
+            src={`https://www.googletagmanager.com/ns.html?id=${id}`}
             height="0"
             width="0"
             style={{ display: "none", visibility: "hidden" }}
           />
+          ))}
         </noscript>
         <SiteEffects />
         {children}
