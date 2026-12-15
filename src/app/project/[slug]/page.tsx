@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { getProjectBySlug, getHomePageData } from "@/lib/api";
 import { Navbar } from "@/components/layout/Navbar";
 import Link from "next/link";
+import Image from "next/image";
+import { wpImageSrc } from "@/lib/wpImage";
 
 interface ProjectPageProps {
     params: Promise<{
@@ -79,10 +81,14 @@ export default async function ProjectPage(props: ProjectPageProps) {
                             key={img.id || idx}
                             className="relative aspect-video rounded-xl md:rounded-2xl overflow-hidden bg-white/5 border border-white/10 group group-hover:block"
                         >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                                src={img.url}
+                            <Image
+                                src={wpImageSrc(img, 1536)?.src ?? img.url}
                                 alt={img.alt || img.title}
+                                fill
+                                sizes="(min-width: 1400px) 680px, (min-width: 768px) 50vw, 100vw"
+                                // first row is above the fold and holds the LCP image
+                                preload={idx < 2}
+                                fetchPriority={idx < 2 ? "high" : undefined}
                                 className="object-cover w-full h-full transition-transform duration-700 group-hover:scale-[1.02]"
                             />
                         </div>

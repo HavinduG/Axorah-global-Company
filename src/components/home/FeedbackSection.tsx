@@ -2,6 +2,8 @@
 
 import React, { useState, useCallback } from "react";
 import { motion } from "framer-motion";
+import Image from "next/image";
+import { wpImageSrc } from "@/lib/wpImage";
 import { cn } from "@/lib/utils";
 
 import { AcfFeedbackItem } from "@/lib/types";
@@ -173,17 +175,20 @@ export const FeedbackSection = ({
                 {/* Client Info */}
                 <div className="flex items-center gap-4 mt-auto relative z-10">
                   <div className="w-12 h-12 rounded-full overflow-hidden shrink-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.client_image.url}
-                      alt={item.client_image.alt}
+                    <Image
+                      // 48px avatar: use WordPress's 150px thumbnail, not the multi-MB original
+                      src={wpImageSrc(item.client_image, 96)?.src ?? item.client_image.url}
+                      alt={item.client_image.alt || item.client_name}
+                      width={48}
+                      height={48}
+                      sizes="48px"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div>
-                    <h4 className="text-white font-semibold text-base tracking-wide">
+                    <p className="text-white font-semibold text-base tracking-wide">
                       {item.client_name}
-                    </h4>
+                    </p>
                     <p className="text-[#71717a] text-xs font-medium mt-0.5">
                       {item.client_position}
                     </p>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useMemo, useEffect, useState } from "react";
+import { useRef, useMemo } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { AcfProjectTemplateItem, AcfCustomerItem } from "@/lib/types";
+import { AcfMedia } from "@/components/ui/AcfMedia";
 
 interface TemplatesSectionProps {
   templates: AcfProjectTemplateItem[];
@@ -16,8 +17,6 @@ const TemplateCard = ({
   item: AcfProjectTemplateItem;
   index: number;
 }) => {
-  const isVideo = item.project_view.mime_type === "video/mp4";
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 50 }}
@@ -27,25 +26,13 @@ const TemplateCard = ({
       className="relative rounded-xl overflow-hidden group cursor-pointer w-full"
     >
       <div className="relative w-full bg-gray-900/20 overflow-hidden rounded-xl">
-        {isVideo ? (
-          <video
-            src={item.project_view.url}
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="w-full h-auto object-cover transform scale-105 group-hover:scale-110 transition-transform duration-700 ease-in-out"
-          />
-        ) : (
-          <img
-            src={item.project_view.url}
-            alt={item.project_view.alt || item.project_view.title}
-            width={item.project_view.width}
-            height={item.project_view.height}
-            className="w-full h-auto object-cover transform scale-105 group-hover:scale-110 transition-transform duration-700 ease-in-out"
-            loading="lazy"
-          />
-        )}
+        <AcfMedia
+          media={item.project_view}
+          alt={item.project_view.alt || item.project_view.title}
+          // 2 / 3 / 4 / 5 columns, each capped at 400px
+          sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+          className="w-full h-auto object-cover transform scale-105 group-hover:scale-110 transition-transform duration-700 ease-in-out"
+        />
 
         {/* Modern Hover Overlay */}
         <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -60,14 +47,6 @@ export function TemplatesSection({
   customers,
 }: TemplatesSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [windowWidth, setWindowWidth] = useState(1920);
-
-  useEffect(() => {
-    setWindowWidth(window.innerWidth);
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   // Filter out invalid items just in case
   const validTemplates = useMemo(() => {
@@ -114,15 +93,10 @@ export function TemplatesSection({
 
   const transforms = [y1, y2, y3, y4, y5];
 
-  // Number of columns to show based on screen width
-  const numColumns =
-    windowWidth >= 1280
-      ? 5
-      : windowWidth >= 1024
-        ? 4
-        : windowWidth >= 768
-          ? 3
-          : 2;
+  // Columns shown per breakpoint (2 / 3 / 4 / 5). Done in CSS rather than by reading
+  // window.innerWidth, so the server HTML already matches the screen and phones never
+  // download images for columns that are hidden (display:none images are not loaded).
+  const columnVisibility = ["flex", "flex", "hidden md:flex", "hidden lg:flex", "hidden xl:flex"];
 
   return (
     <section
@@ -137,10 +111,10 @@ export function TemplatesSection({
 
         {/* Parallax Grid */}
         <div className="absolute inset-0 z-10 flex gap-4 md:gap-6 px-4 md:px-6 items-start justify-center pt-32 pb-32 opacity-90 hover:opacity-100 transition-opacity duration-700">
-          {columns.slice(0, numColumns).map((col, i) => (
+          {columns.map((col, i) => (
             <motion.div
               key={i}
-              className="flex flex-col gap-4 md:gap-6 w-full max-w-[400px]"
+              className={`${columnVisibility[i]} flex-col gap-4 md:gap-6 w-full max-w-[400px]`}
               style={{ y: transforms[i] }}
             >
               {col.map((item, j) => (

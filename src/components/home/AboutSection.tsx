@@ -92,7 +92,10 @@ export const AboutSection = ({
             href={buttonLinkAbout || "/about"}
             className="group flex items-center gap-3 text-white border-b border-white pb-1 w-fit hover:opacity-70 transition-opacity"
           >
-            <span className="text-base md:text-lg">{buttonAbout}</span>
+            <span className="text-base md:text-lg">
+              {buttonAbout}
+              <span className="sr-only"> about ZenonTec</span>
+            </span>
             <ArrowRight className="w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-2 transition-transform" />
           </Link>
         </div>
@@ -144,8 +147,7 @@ export const AboutSection = ({
                     <AcfMedia
                       media={item.about_image}
                       alt={item.image_title}
-                      sizes="(min-width: 1024px) 25vw, (min-width: 768px) 45vw, 78vw"
-                      priority={index === 0}
+                      sizes="(min-width: 1024px) 25vw, (min-width: 768px) 45vw, 78vw"
                       className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 pointer-events-none" />

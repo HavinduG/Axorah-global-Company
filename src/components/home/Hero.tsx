@@ -1,65 +1,19 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Points, PointMaterial } from '@react-three/drei';
+import { useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { LazyMount } from "@/components/ui/LazyMount";
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { gsap } from 'gsap';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import type * as THREE from 'three';
 import { AcfHeroSectionItem } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 
+// three.js is only downloaded on the client, after the hero text has painted
+const HeroStars = dynamic(() => import('./HeroStars'), { ssr: false });
+
 interface HeroProps {
     heroData: AcfHeroSectionItem;
-}
-
-function generateSphere(count: number, radius: number) {
-    const points = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-        const r = radius * Math.cbrt(Math.random());
-        const theta = Math.random() * 2 * Math.PI;
-        const phi = Math.acos(2 * Math.random() - 1);
-        points[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-        points[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-        points[i * 3 + 2] = r * Math.cos(phi);
-    }
-    return points;
-}
-
-function StarField({ count }: { count: number }) {
-    const ref = useRef<THREE.Points>(null);
-    const group = useRef<THREE.Group>(null);
-    const [sphere] = useState(() => generateSphere(count, 1.5));
-
-    useFrame((state, delta) => {
-        if (ref.current) {
-            ref.current.rotation.x -= delta / 10;
-            ref.current.rotation.y -= delta / 15;
-        }
-        // Gently tilt the whole field toward the pointer
-        if (group.current) {
-            group.current.rotation.x += (state.pointer.y * 0.15 - group.current.rotation.x) * 0.05;
-            group.current.rotation.y += (state.pointer.x * 0.15 - group.current.rotation.y) * 0.05;
-        }
-    });
-
-    return (
-        <group ref={group}>
-            <group rotation={[0, 0, Math.PI / 4]}>
-                <Points ref={ref} positions={sphere} stride={3} frustumCulled={false}>
-                    <PointMaterial
-                        transparent
-                        color="#7c74ff"
-                        size={0.005}
-                        sizeAttenuation
-                        depthWrite={false}
-                    />
-                </Points>
-            </group>
-        </group>
-    );
 }
 
 export function Hero({ heroData }: HeroProps) {
@@ -77,18 +31,6 @@ export function Hero({ heroData }: HeroProps) {
     const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
     const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.25]);
 
-    useLayoutEffect(() => {
-        const ctx = gsap.context(() => {
-            gsap.timeline().from('.hero-text-element', {
-                y: 40,
-                opacity: 0,
-                duration: 1,
-                stagger: 0.15,
-                ease: 'power3.out',
-            });
-        }, containerRef);
-        return () => ctx.revert();
-    }, []);
 
     const title = heroData.main_title || 'Design better Build faster';
 
@@ -106,9 +48,9 @@ export function Hero({ heroData }: HeroProps) {
 
             {/* 3D Background */}
             <motion.div className="absolute inset-0 z-0 opacity-70" style={{ scale: bgScale }}>
-                <Canvas camera={{ position: [0, 0, 1] }} dpr={[1, 1.5]}>
-                    <StarField count={starCount} />
-                </Canvas>
+                <LazyMount afterInteraction>
+                  <HeroStars count={starCount} />
+                </LazyMount>
             </motion.div>
 
             {/* Content */}
@@ -117,14 +59,14 @@ export function Hero({ heroData }: HeroProps) {
                 className="relative z-10 container mx-auto px-5 sm:px-6 text-center max-w-4xl pt-24 pb-24 md:pt-20"
             >
                 <h1 className="text-[2.15rem] leading-[1.1] sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tighter text-white mb-5 md:mb-6 md:leading-tight mx-auto">
-                    <span className="hero-text-element inline-block text-gradient-animated">{title}</span>
+                    <span className="hero-text-element hero-reveal [animation-delay:0ms] inline-block text-gradient-animated">{title}</span>
                 </h1>
 
-                <p className="hero-text-element text-[15px] sm:text-lg md:text-xl text-gray-400 mb-8 md:mb-10 max-w-2xl mx-auto leading-relaxed">
+                <p className="hero-text-element hero-reveal [animation-delay:150ms] text-[15px] sm:text-lg md:text-xl text-gray-400 mb-8 md:mb-10 max-w-2xl mx-auto leading-relaxed">
                     {heroData.sub_hero_title}
                 </p>
 
-                <div className="hero-text-element flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-sm sm:max-w-none mx-auto">
+                <div className="hero-text-element hero-reveal [animation-delay:300ms] flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-sm sm:max-w-none mx-auto">
                     <a href="https://wa.me/94775053300" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
                         <Button className="btn-shine group w-full sm:w-auto bg-white text-black hover:bg-white/90 rounded-full px-8 py-6 text-base font-semibold min-w-[140px] shadow-[0_0_40px_rgba(129,140,248,0.35)]">
                             {heroData['button_-start']}

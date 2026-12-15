@@ -7,7 +7,7 @@ import { Plus, Minus, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { CapabilitiesHero } from "@/components/capabilities/CapabilitiesHero";
 import { ServiceCanvas } from "@/components/home/ServiceCanvas";
-import { SERVICE_PALETTES } from "@/components/home/ServiceScenes";
+import { SERVICE_PALETTES } from "@/components/home/servicePalettes";
 import { AcfServiceItem, AcfServiceSection } from "@/lib/types";
 
 // --- Fallback colors for each service index (used when no color is provided by WP) ---

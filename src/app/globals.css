@@ -241,3 +241,59 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Hero text reveal: pure CSS so it runs before hydration (keeps LCP early) */
+/* Starts at a tiny non-zero opacity: Chrome never reports LCP for elements that
+   only become visible via a compositor animation from opacity 0. */
+@keyframes hero-reveal {
+  from {
+    opacity: 0.01;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-reveal {
+  animation: hero-reveal 1s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal {
+    animation: none;
+  }
+}
+
+/* Navbar entrance: uses the `translate` property so it composes with framer's transform.
+   Stays inside the viewport (and above opacity 0) so the logo can count as LCP. */
+@keyframes nav-drop {
+  from {
+    opacity: 0.01;
+    translate: 0 -16px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.nav-drop {
+  animation: nav-drop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-drop {
+    animation: none;
+  }
+}
+
+/* Lazily mounted 3D scenes fade in instead of popping (also hides the first blank WebGL frame) */
+@keyframes lazy-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.lazy-fade-in {
+  animation: lazy-fade-in 0.6s ease-out 0.1s both;
+}

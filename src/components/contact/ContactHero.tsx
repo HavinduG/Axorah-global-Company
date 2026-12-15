@@ -122,7 +122,7 @@ systems that support real business growth.
                                 >
                                     <div className="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-[#a78bfa]/10 group-hover:border-[#a78bfa]/30 transition-all duration-500 text-gray-400 group-hover:text-[#a78bfa]">
                                         {contact.contact_image?.url ? (
-                                            <img src={contact.contact_image.url} alt={contact.contact_detail_title} className="w-6 h-6 object-contain invert opacity-80 group-hover:opacity-100" />
+                                            <img loading="lazy" decoding="async" src={contact.contact_image.url} alt={contact.contact_detail_title} className="w-6 h-6 object-contain invert opacity-80 group-hover:opacity-100" />
                                         ) : (
                                             <IconComponent size={24} />
                                         )}
@@ -169,7 +169,7 @@ systems that support real business growth.
                                             className="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-[#a78bfa]/30 transition-all duration-300 shadow-lg hover:shadow-[#a78bfa]/20 text-gray-400 group"
                                         >
                                             {social.social_media_icon?.url ? (
-                                                <img src={social.social_media_icon.url} alt={"Social Profile"} className="w-6 h-6 filter invert opacity-80 group-hover:opacity-100" />
+                                                <img loading="lazy" decoding="async" src={social.social_media_icon.url} alt={"Social Profile"} className="w-6 h-6 filter invert opacity-80 group-hover:opacity-100" />
                                             ) : (
                                                 <IconComponent size={24} className="group-hover:text-[#a78bfa] transition-colors duration-300" />
                                             )}

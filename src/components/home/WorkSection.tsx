@@ -71,7 +71,7 @@ export const WorkSection = ({ workMainTitle, worksTabs }: WorkSectionProps) => {
                                     <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-indigo-500/15 blur-3xl" />
                                     <div className="w-12 h-12 mb-6 bg-white/10 rounded-full flex items-center justify-center p-2.5">
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img
+                                        <imgloading="lazy"decoding="async"
                                             src={work.icon_image?.url}
                                             alt={work.icon_image?.alt || ""}
                                             className="w-full h-full object-contain filter invert"
@@ -130,8 +130,7 @@ export const WorkSection = ({ workMainTitle, worksTabs }: WorkSectionProps) => {
                                     {/* Image or Video (only the active slide plays) */}
                                     <AcfMedia
                                         media={work.project_short_video}
-                                        active={isActive}
-                                        priority={idx === 0}
+                                        active={isActive}
                                         sizes="(min-width: 1024px) 50vw, 100vw"
                                         className="absolute inset-0 w-full h-full object-cover"
                                     />

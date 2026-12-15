@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Hand } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
+import { wpImageSrc } from "@/lib/wpImage";
 import { WordPressProject } from "@/lib/types";
 import { motion } from "framer-motion";
 
@@ -16,8 +18,11 @@ const GAP = 24;
 /* ---------- Card with 3D tilt + cursor spotlight ---------- */
 function ProjectCard({ project }: { project: WordPressProject }) {
   const ref = useRef<HTMLAnchorElement>(null);
-  const imageUrl =
-    project.acf?.project_image?.url || project.acf?.project_gallery?.[0]?.url;
+  // Cards render at most ~460px wide, so WordPress's 1024px copy is plenty (and fast to fetch).
+  const imageUrl = wpImageSrc(
+    project.acf?.project_image?.url ? project.acf.project_image : project.acf?.project_gallery?.[0],
+    1024,
+  )?.src;
   const title = project.title?.rendered || project.acf?.project_name;
 
   const onMove = (e: React.PointerEvent) => {
@@ -57,12 +62,12 @@ function ProjectCard({ project }: { project: WordPressProject }) {
         <div className="relative rounded-2xl p-px bg-gradient-to-br from-white/15 via-white/5 to-white/10 transition-all duration-500 group-hover/card:from-indigo-500/80 group-hover/card:via-purple-500/40 group-hover/card:to-sky-400/80 group-hover/card:shadow-[0_20px_60px_-15px_rgba(99,102,241,0.45)]">
           <div className="relative aspect-video rounded-[15px] overflow-hidden bg-zinc-900">
             {imageUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 src={imageUrl}
                 alt={title}
+                fill
+                sizes="(min-width: 1024px) 460px, (min-width: 768px) 420px, (min-width: 640px) 360px, 78vw"
                 draggable={false}
-                loading="lazy"
                 className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover/card:scale-[1.06]"
               />
             )}
@@ -114,19 +119,42 @@ export const ProjectsSection = ({ projects }: ProjectsSectionProps) => {
     const track = trackRef.current;
     if (!track) return;
     const s = ctl.current;
-    const setWidth = () => track.scrollWidth / 3;
 
-    s.pos = setWidth();
-    track.scrollLeft = s.pos;
+    // Width of one copy of the cards. Measured only when the track resizes:
+    // ResizeObserver callbacks run after layout, so reading scrollWidth there is free.
+    // (Reading it every frame right after writing scrollLeft forced a reflow per frame.)
+    let w = 0;
+    const ro = new ResizeObserver(() => {
+      const first = w === 0;
+      w = track.scrollWidth / 3;
+      if (first) {
+        s.pos = w;
+        track.scrollLeft = s.pos;
+      }
+    });
+    ro.observe(track);
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
     let last = performance.now();
 
+    // Only animate while the carousel is on screen.
+    let visible = false;
+    const io = new IntersectionObserver(([entry]) => {
+      const wasVisible = visible;
+      visible = entry.isIntersecting;
+      if (visible && !wasVisible) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      } else if (!visible) {
+        cancelAnimationFrame(raf);
+      }
+    });
+
     const tick = (now: number) => {
+      if (!visible) return;
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      const w = setWidth();
       const userActive = s.dragging || s.hovering || now < s.pausedUntil;
 
       if (!userActive && !reduced) {
@@ -153,7 +181,7 @@ export const ProjectsSection = ({ projects }: ProjectsSectionProps) => {
       }
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    io.observe(track);
 
     const pauseFor = (ms: number) => {
       s.pausedUntil = performance.now() + ms;
@@ -168,6 +196,8 @@ export const ProjectsSection = ({ projects }: ProjectsSectionProps) => {
     track.addEventListener("touchmove", onTouch, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
       track.removeEventListener("wheel", onWheel);
       track.removeEventListener("touchstart", onTouch);
       track.removeEventListener("touchmove", onTouch);
@@ -308,7 +338,7 @@ export const ProjectsSection = ({ projects }: ProjectsSectionProps) => {
         </Link>
 
         <div className="flex items-center gap-4 flex-1 max-w-md">
-          <span className="hidden sm:flex items-center gap-1.5 text-xs text-white/40 whitespace-nowrap">
+          <span className="hidden sm:flex items-center gap-1.5 text-xs text-white/60 whitespace-nowrap">
             <Hand className="w-3.5 h-3.5" /> Drag or swipe
           </span>
           <div className="h-[2px] flex-1 rounded-full bg-white/10 overflow-hidden">

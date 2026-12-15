@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useRef, useLayoutEffect, useState, useEffect } from "react";
-import { Canvas } from "@react-three/fiber";
-import { Environment, PerspectiveCamera } from "@react-three/drei";
-import { ServiceScenes, SERVICE_PALETTES } from "./ServiceScenes";
+import dynamic from "next/dynamic";
+import { preloadCityHdr } from "./cityHdr";
+import { SERVICE_PALETTES } from "./servicePalettes";
+import { LazyMount } from "@/components/ui/LazyMount";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "framer-motion";
@@ -11,6 +12,10 @@ import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { AcfServiceItem } from "@/lib/types";
+
+const loadServiceStage = () => import("./ServiceStageScene");
+const preloadServiceStage = () => Promise.all([loadServiceStage(), preloadCityHdr()]);
+const ServiceStageScene = dynamic(loadServiceStage, { ssr: false });
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -209,15 +214,9 @@ export const InteractiveScrollLayout = ({
             </div>
 
             {isDesktop && (
-            <Canvas className="w-full h-full" dpr={[1, 1.75]}>
-              <PerspectiveCamera makeDefault position={[0, 0, 6.2]} fov={45} />
-              <ambientLight intensity={0.4} />
-              <pointLight position={[-4, 3, 4]} intensity={30} color={activePalette.a} />
-              <pointLight position={[4, -2, 3]} intensity={25} color={activePalette.b} />
-              <directionalLight position={[0, 5, 5]} intensity={0.8} />
-              <Environment preset="city" />
-              <ServiceScenes activeIndex={activeIndex} />
-            </Canvas>
+              <LazyMount preload={preloadServiceStage}>
+                <ServiceStageScene activeIndex={activeIndex} />
+              </LazyMount>
             )}
 
             {/* Visual Identifier Overlay */}

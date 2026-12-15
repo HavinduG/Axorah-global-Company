@@ -95,10 +95,11 @@ export function Navbar({ navItems, logo }: NavbarProps) {
 
   return (
     <motion.nav
-      initial={{ y: -100 }}
+      // Entrance runs in CSS (nav-drop) so it starts with the first paint, not after hydration
+      initial={false}
       animate={{ y: isHidden && !isMobileMenuOpen ? -120 : 0 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,padding,box-shadow] duration-300 ${
+      className={`nav-drop fixed top-0 left-0 right-0 z-50 transition-[background-color,padding,box-shadow] duration-300 ${
         isMobileMenuOpen
           ? "bg-transparent py-2" // no backdrop-filter here: it would trap the fixed menu sheet
           : isScrolled
@@ -113,7 +114,7 @@ export function Navbar({ navItems, logo }: NavbarProps) {
           <img
             src={logoUrl}
             alt={
-              typeof logo === "object" && logo?.alt ? logo.alt : "Axorah Global"
+              typeof logo === "object" && logo?.alt ? logo.alt : "ZenonTec"
             }
             className="h-10 sm:h-12 md:h-16 lg:h-20 w-auto object-contain transform scale-125 md:scale-150 origin-left"
           />
@@ -158,6 +159,7 @@ export function Navbar({ navItems, logo }: NavbarProps) {
           <Link href="/work">
             <Button className="btn-shine bg-white text-black hover:bg-white/90 rounded-full px-6 text-[15px] font-medium">
               Start
+              <span className="sr-only"> a project: view our work</span>
             </Button>
           </Link>
         </div>

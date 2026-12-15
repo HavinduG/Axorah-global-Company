@@ -103,7 +103,7 @@ export const Footer = ({ acfData }: FooterProps) => {
               <Link href="/" className="mb-4 block inline-block">
                 {acfData?.footer_logo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <imgloading="lazy"decoding="async"
                     src={
                       typeof acfData.footer_logo === "string"
                         ? acfData.footer_logo
@@ -114,7 +114,7 @@ export const Footer = ({ acfData }: FooterProps) => {
                   />
                 ) : (
                   <span className="text-4xl md:text-5xl font-bold tracking-tighter">
-                    Axorah.
+                    ZenonTec.
                   </span>
                 )}
               </Link>
@@ -160,7 +160,7 @@ export const Footer = ({ acfData }: FooterProps) => {
                           className="flex items-center gap-3 text-gray-400 hover:text-white transition-colors group w-fit"
                         >
                           {contact.contact_image?.url ? (
-                            <img
+                            <imgloading="lazy"decoding="async"
                               src={contact.contact_image.url}
                               alt={contact.contact_detail_title}
                               className="w-5 h-5 object-contain invert opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all flex-shrink-0"
@@ -178,7 +178,7 @@ export const Footer = ({ acfData }: FooterProps) => {
                       ) : (
                         <div className="flex items-center gap-3 text-gray-400">
                           {contact.contact_image?.url ? (
-                            <img
+                            <imgloading="lazy"decoding="async"
                               src={contact.contact_image.url}
                               alt={contact.contact_detail_title}
                               className="w-5 h-5 object-contain invert opacity-70 flex-shrink-0"
@@ -206,9 +206,9 @@ export const Footer = ({ acfData }: FooterProps) => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="flex flex-col"
           >
-            <h4 className="text-sm font-semibold tracking-wider text-gray-500 uppercase mb-6">
+            <h3 className="text-sm font-semibold tracking-wider text-gray-500 uppercase mb-6">
               Explore
-            </h4>
+            </h3>
             <ul className="space-y-4">
               {exploreLinks.map((link, idx) => (
                 <li key={idx}>
@@ -231,9 +231,9 @@ export const Footer = ({ acfData }: FooterProps) => {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-col"
           >
-            <h4 className="text-sm font-semibold tracking-wider text-gray-500 uppercase mb-6">
+            <h3 className="text-sm font-semibold tracking-wider text-gray-500 uppercase mb-6">
               Legal
-            </h4>
+            </h3>
             <ul className="space-y-4">
               {legalLinks.map((link, idx) => (
                 <li key={idx}>
@@ -258,7 +258,7 @@ export const Footer = ({ acfData }: FooterProps) => {
           className="pt-8 border-t border-white/10 flex flex-col-reverse md:flex-row items-center justify-between gap-5 md:gap-4 text-xs text-gray-500 text-center"
         >
           <p>
-            © {new Date().getFullYear()} Axorah Global. All rights reserved.
+            © {new Date().getFullYear()} ZenonTec. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             {socials.map((social, idx) => {
@@ -272,7 +272,7 @@ export const Footer = ({ acfData }: FooterProps) => {
                   aria-label="Social Link"
                 >
                   {social.social_media_icon?.url ? (
-                    <img
+                    <imgloading="lazy"decoding="async"
                       src={social.social_media_icon.url}
                       alt="Social media"
                       className="w-5 h-5 object-contain group-hover:scale-110 transition-transform invert"

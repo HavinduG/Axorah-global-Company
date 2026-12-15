@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { wpImageSrc } from "@/lib/wpImage";
 import { cn } from "@/lib/utils";
 
 /**
@@ -42,36 +44,22 @@ export function isVideoMedia(media: AcfMediaValue): boolean {
   return VIDEO_EXT.test(getMediaUrl(media));
 }
 
-/** Build a srcset from the WordPress generated image sizes (if available). */
-function buildSrcSet(media: AcfMediaValue): string | undefined {
-  if (!media || typeof media !== "object" || !media.sizes) return undefined;
-  const s = media.sizes;
-  const entries: string[] = [];
-  for (const key of ["medium", "medium_large", "large", "1536x1536", "2048x2048"]) {
-    const url = s[key];
-    const w = s[`${key}-width`];
-    if (typeof url === "string" && typeof w === "number" && w > 0) {
-      entries.push(`${url} ${w}w`);
-    }
-  }
-  if (media.url && media.width) entries.push(`${media.url} ${media.width}w`);
-  return entries.length ? Array.from(new Set(entries)).join(", ") : undefined;
-}
-
 interface AcfMediaProps {
   media: AcfMediaValue;
   className?: string;
   alt?: string;
   /** `sizes` attribute for responsive images. */
   sizes?: string;
-  /** Load immediately (above-the-fold). Otherwise lazy-loaded near the viewport. */
+  /** Above-the-fold LCP image: preload it. Otherwise lazy-loaded near the viewport. */
   priority?: boolean;
+  /** Smallest WordPress rendition width (px) to use as the optimizer source. */
+  sourceWidth?: number;
   /** For videos: only play when true (e.g. the active slide). Defaults to true. */
   active?: boolean;
 }
 
 /**
- * Renders an ACF media field as an <img> or <video> based on its file type.
+ * Renders an ACF media field as a next/image or <video> based on its file type.
  * Videos are only fetched when close to the viewport and only play while visible
  * (and `active`), so offscreen/inactive videos don't slow the page down.
  */
@@ -81,6 +69,7 @@ export function AcfMedia({
   alt = "",
   sizes = "(min-width: 1024px) 50vw, 100vw",
   priority = false,
+  sourceWidth = 1536,
   active = true,
 }: AcfMediaProps) {
   const url = getMediaUrl(media);
@@ -134,17 +123,24 @@ export function AcfMedia({
   const objAlt =
     media && typeof media === "object" ? media.alt || media.title || alt : alt;
 
+  // Use a WordPress-generated copy (not the multi-MB original) as the optimizer's source.
+  const source =
+    (media && typeof media === "object" ? wpImageSrc(media, sourceWidth) : null) ?? { src: url };
+  const sizing =
+    source.width && source.height
+      ? { width: source.width, height: source.height }
+      : { fill: true as const };
+
+  // next/image serves resized AVIF/WebP variants of that source.
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Image
       className={cn(className)}
-      src={url}
-      srcSet={buildSrcSet(media)}
+      src={source.src}
+      {...sizing}
       sizes={sizes}
       alt={objAlt}
-      loading={priority ? "eager" : "lazy"}
-      decoding="async"
-      fetchPriority={priority ? "high" : "auto"}
+      preload={priority}
+      fetchPriority={priority ? "high" : undefined}
     />
   );
 }

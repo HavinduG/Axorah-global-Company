@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { WordPressProject } from "@/lib/types";
+import { wpImageSrc } from "@/lib/wpImage";
 
 interface WorkGridProps {
     projects: WordPressProject[];
@@ -67,7 +68,11 @@ export const WorkGrid = ({ projects }: WorkGridProps) => {
                     {projects.map((project) => {
                         const title = project.title?.rendered || project.acf?.project_name;
                         // Prioritize ACF project image, fallback to gallery, fallback to nothing
-                        const imageUrl = project.acf?.project_image?.url || project.acf?.project_gallery?.[0]?.url;
+                        // Grid cells are at most ~460px wide: use WordPress's 1024px copy, not the multi-MB original
+                        const imageUrl = wpImageSrc(
+                            project.acf?.project_image?.url ? project.acf.project_image : project.acf?.project_gallery?.[0],
+                            1024,
+                        )?.src;
 
                         return (
                             <motion.div key={project.id} variants={itemVariants}>
@@ -82,8 +87,6 @@ export const WorkGrid = ({ projects }: WorkGridProps) => {
                                                     fill
                                                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                                     className="object-contain"
-                                                    priority={false}
-                                                    unoptimized={true}
                                                 />
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center text-gray-500">
