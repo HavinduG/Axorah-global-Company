@@ -5,7 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SiteEffects } from "@/components/layout/SiteEffects";
 import { getHomePageData } from "@/lib/api";
 
-const GTM_IDS = ["GTM-PKKB5QV9", "GTM-WHRMTZM2"];
+const GTM_IDS = ["GTM-WHRMTZM2"];
 
 const GTM_INIT = `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -64,7 +64,7 @@ export default async function RootLayout({
       <head>
         {/* Google Tag Manager. Plain tags rather than next/script, so they are in
             the server HTML where Google's installation check can find them.
-            Both containers share one dataLayer and one gtm.js start event;
+            All containers share one dataLayer and one gtm.js start event;
             React de-duplicates async scripts by src. */}
         <script id="gtm-init" dangerouslySetInnerHTML={{ __html: GTM_INIT }} />
         {GTM_IDS.map((id) => (
