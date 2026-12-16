@@ -62,15 +62,20 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Cookie consent: must stay a blocking script above GTM so the
+            Consent Mode defaults are set first. */}
+        <link rel="stylesheet" href="/zenon-consent.css" />
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/zenon-consent.js" />
         {/* Google Tag Manager. Plain tags rather than next/script, so they are in
             the server HTML where Google's installation check can find them.
             All containers share one dataLayer and one gtm.js start event;
-            React de-duplicates async scripts by src. */}
+            defer, not async: React hoists async scripts above the consent one. */}
         <script id="gtm-init" dangerouslySetInnerHTML={{ __html: GTM_INIT }} />
         {GTM_IDS.map((id) => (
           <script
             key={id}
-            async
+            defer
             src={`https://www.googletagmanager.com/gtm.js?id=${id}`}
           />
         ))}
