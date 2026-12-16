@@ -161,7 +161,18 @@
       open: openSettings
     };
 
-    document.body.append(banner, settings);
+    function mount() {
+      if (!banner.isConnected || !settings.isConnected) {
+        document.body.append(banner, settings);
+      }
+    }
+
+    mount();
+
+    // React rebuilds <body> after a hydration error, which drops our nodes.
+    const observer = new MutationObserver(mount);
+    observer.observe(document.documentElement, { childList: true });
+    observer.observe(document.body, { childList: true });
 
     // Only trigger GA4 when analytics consent is granted.
     if (choice === true) {
