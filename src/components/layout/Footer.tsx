@@ -52,11 +52,6 @@ const footerPageLinks = [
 
 const supportLinksFallback = [
   { support_link_name: "Privacy policy", support_link_url: "/privacy-policy" },
-  { support_link_name: "Refund policy", support_link_url: "/refund-policy" },
-  {
-    support_link_name: "Terms & Conditions",
-    support_link_url: "/terms-and-conditions",
-  },
 ];
 
 interface FooterProps {
@@ -74,16 +69,34 @@ export const Footer = ({ acfData }: FooterProps) => {
       contact_details_: c.text,
     }));
 
-  const socials =
+  // Links left blank in the CMS use the matching route above, or are hidden.
+  const socials = (
     acfData?.social_media ||
     socialMediaLinks.map((s) => ({
       acf_fc_layout: "social_media",
       social_media_icon: { url: "" },
       social_media_link: s.url,
-    }));
+    }))
+  ).filter((s) => s.social_media_link);
 
-  const exploreLinks = acfData?.footer_page_links || footerPageLinks;
-  const legalLinks = acfData?.support_links || supportLinksFallback;
+  const exploreLinks = (acfData?.footer_page_links || footerPageLinks)
+    .map(({ page_name, page_link }) => ({
+      page_name,
+      page_link:
+        page_link ||
+        footerPageLinks.find((l) => l.page_name === page_name)?.page_link,
+    }))
+    .filter((l) => l.page_link);
+  const legalLinks = (acfData?.support_links || supportLinksFallback)
+    .map(({ support_link_name, support_link_url }) => ({
+      support_link_name,
+      support_link_url:
+        support_link_url ||
+        supportLinksFallback.find(
+          (l) => l.support_link_name === support_link_name,
+        )?.support_link_url,
+    }))
+    .filter((l) => l.support_link_url);
   return (
     <footer className="bg-black text-white pt-12 md:pt-16 pb-8 border-t border-white/10 relative overflow-hidden">
       {/* Subtle top glow */}
