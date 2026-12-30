@@ -3,7 +3,7 @@ import { buildSitemap } from "@/lib/sitemap.mjs";
 
 export const dynamic = "force-dynamic";
 
-const PAGES = ["/", "/services", "/about", "/work", "/contact"];
+const PAGES = ["/", "/services", "/about", "/work", "/contact", "/privacy-policy"];
 
 export async function GET() {
   const projects = await getProjects();
