@@ -52,6 +52,8 @@ const footerPageLinks = [
 
 const supportLinksFallback = [
   { support_link_name: "Privacy policy", support_link_url: "/privacy-policy" },
+  { support_link_name: "Refund policy", support_link_url: "/refund-policy" },
+  { support_link_name: "Terms & Conditions", support_link_url: "/terms-and-conditions" },
 ];
 
 interface FooterProps {
