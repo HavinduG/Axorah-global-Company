@@ -23,13 +23,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.zenontec.com"),
+  // "./" resolves to the current route, so every page gets its own canonical.
+  alternates: { canonical: "./" },
   title: "ZenonTec | Modern Creative Web Design Agency",
   description: "ZenonTec is a premium, high-converting web design and development agency crafting stunning user experiences and digital products.",
   keywords: ["web design", "creative agency", "UI/UX", "ecommerce", "Next.js", "frontend development", "digital presence"],
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://zenontec.com",
+    url: "./",
     title: "ZenonTec | Modern Creative Web Design Agency",
     description: "ZenonTec is a premium, high-converting web design and development agency crafting stunning user experiences and digital products.",
     siteName: "ZenonTec",
