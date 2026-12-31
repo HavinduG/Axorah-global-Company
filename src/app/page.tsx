@@ -10,10 +10,23 @@ import { ProjectsSection } from "@/components/home/ProjectsSection";
 import { ShortSection } from "@/components/home/ShortSection";
 import { Metadata } from "next";
 
+const title = "ZenonTec | IT Solutions & Digital Marketing Company in Sri Lanka";
+const description =
+  "ZenonTec is a Sri Lanka-based IT solutions and digital marketing company serving businesses worldwide. We build websites, software, e-commerce platforms, automation systems, and online growth campaigns.";
+
 export const metadata: Metadata = {
-  title: "ZenonTec | IT Solutions & Digital Marketing Company in Sri Lanka",
-  description:
-    "ZenonTec is a Sri Lanka-based IT solutions and digital marketing company serving businesses worldwide. We build websites, software, e-commerce platforms, automation systems, and online growth campaigns.",
+  title,
+  description,
+  // Explicit "/": the layout's "./" becomes "/index" when Vercel re-renders this page.
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: "ZenonTec",
+    title,
+    description,
+  },
   keywords: [
     "IT solutions company Sri Lanka",
     "digital marketing company Sri Lanka",

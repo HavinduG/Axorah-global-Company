@@ -2,10 +2,21 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+// Some browsers have WebGL off (blocked or crashed GPU); three.js throws there.
+let webgl: boolean | undefined;
+function hasWebGL() {
+  if (webgl === undefined) {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    webgl = !!gl;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  return webgl;
+}
+
 /**
  * Renders `children` only once the placeholder is about one screen away from the
  * viewport. Use it around heavy client-only widgets such as WebGL canvases so their
- * JS and GPU work never block the initial load.
+ * JS and GPU work never block the initial load. Renders nothing if WebGL is unavailable.
  *
  * `preload` (e.g. `() => import("./MyScene")`) downloads the widget's code in the
  * background once the page has loaded, so it's ready by the time it scrolls into view.
@@ -22,8 +33,8 @@ export function LazyMount({
   className?: string;
   preload?: () => Promise<unknown>;
   /**
-   * Mount only after the visitor first moves the mouse, scrolls, touches or presses a key.
-   * For decorative above-the-fold scenes: keeps three.js entirely out of the page load.
+   * Mount on the visitor's first interaction, or 1.5s after the page becomes interactive.
+   * For decorative above-the-fold scenes: keeps three.js out of the page load.
    */
   afterInteraction?: boolean;
 }) {
@@ -68,7 +79,7 @@ export function LazyMount({
           const ric =
             window.requestIdleCallback ??
             ((cb: () => void) => window.setTimeout(cb, 1));
-          idleId = ric(() => setShow(true), {
+          idleId = ric(() => setShow(hasWebGL()), {
             timeout: 200,
           } as IdleRequestOptions) as number;
         },
@@ -91,12 +102,15 @@ export function LazyMount({
       events.forEach((e) => window.removeEventListener(e, begin));
       start();
     };
-    if (afterInteraction)
+    let timer: number | undefined;
+    if (afterInteraction) {
       events.forEach((e) =>
         window.addEventListener(e, begin, { passive: true }),
       );
-    else begin();
+      timer = window.setTimeout(begin, 1500);
+    } else begin();
     return () => {
+      window.clearTimeout(timer);
       events.forEach((e) => window.removeEventListener(e, begin));
       io?.disconnect();
       if (idleId !== undefined)
