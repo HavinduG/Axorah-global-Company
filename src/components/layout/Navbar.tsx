@@ -45,7 +45,8 @@ function resolveItem(item: AcfNavBarItem, pathname: string | null) {
       pathToCheck = new URL(pathToCheck).pathname;
     }
   } catch {}
-  const currentPath = pathname || "/";
+  // Vercel re-renders the cached home page as "/index"; the browser says "/".
+  const currentPath = !pathname || pathname === "/index" ? "/" : pathname;
   const isActive =
     (isHome && currentPath === "/") ||
     (pathToCheck === "/"
@@ -156,10 +157,10 @@ export function Navbar({ navItems, logo }: NavbarProps) {
             <WhatsAppIcon />
             Let&apos;s Talk
           </a>
-          <Link href="/work">
+          <Link href="/contact">
             <Button className="btn-shine bg-white text-black hover:bg-white/90 rounded-full px-6 text-[15px] font-medium">
               Start
-              <span className="sr-only"> a project: view our work</span>
+              <span className="sr-only"> a project: contact us</span>
             </Button>
           </Link>
         </div>
@@ -256,7 +257,7 @@ export function Navbar({ navItems, logo }: NavbarProps) {
                 <WhatsAppIcon size={18} />
                 Let&apos;s Talk on WhatsApp
               </a>
-              <Link href="/work" onClick={() => setIsMobileMenuOpen(false)}>
+              <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)}>
                 <Button className="btn-shine bg-white text-black hover:bg-white/90 rounded-full w-full h-12 text-base font-semibold">
                   Start a Project
                 </Button>
