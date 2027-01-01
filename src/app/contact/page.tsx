@@ -2,6 +2,7 @@ import { getHomePageData } from "@/lib/api";
 import { Navbar } from "@/components/layout/Navbar";
 import { ContactHero } from "@/components/contact/ContactHero";
 import { Contact3DHero } from "@/components/contact/Contact3DHero";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 
 export const metadata = {
     title: "Contact ZenonTec | IT Solutions & Digital Marketing Company in Sri Lanka",
@@ -24,6 +25,7 @@ export default async function ContactPage() {
 
     return (
         <main className="min-h-screen bg-black">
+            <BreadcrumbJsonLd items={[{ name: "Contact", path: "/contact" }]} />
             {/* Nav */}
             <Navbar navItems={acf.nav_bar} logo={acf.header_logo} />
 

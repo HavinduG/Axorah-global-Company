@@ -4,6 +4,7 @@ import { WorkSection } from "@/components/home/WorkSection";
 import Link from "next/link";
 import { WordPressProject } from "@/lib/types";
 import { WorkHero } from "@/components/work/WorkHero";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 
 // This will help stagger or animate items gracefully on scroll
 import { WorkGrid } from "@/components/work/WorkGrid";
@@ -41,6 +42,7 @@ export default async function WorkPage() {
 
   return (
     <main className="min-h-screen bg-black">
+      <BreadcrumbJsonLd items={[{ name: "Work", path: "/work" }]} />
       {/* Nav */}
       <Navbar navItems={acf.nav_bar} logo={acf.header_logo} />
 

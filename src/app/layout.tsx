@@ -29,12 +29,11 @@ export const metadata: Metadata = {
   title: "ZenonTec | Modern Creative Web Design Agency",
   description: "ZenonTec is a premium, high-converting web design and development agency crafting stunning user experiences and digital products.",
   keywords: ["web design", "creative agency", "UI/UX", "ecommerce", "Next.js", "frontend development", "digital presence"],
+  // No title or description here or in twitter: each page's own are used.
   openGraph: {
     type: "website",
     locale: "en_US",
     url: "./",
-    title: "ZenonTec | Modern Creative Web Design Agency",
-    description: "ZenonTec is a premium, high-converting web design and development agency crafting stunning user experiences and digital products.",
     siteName: "ZenonTec",
   },
   verification: {
@@ -44,8 +43,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "ZenonTec | Modern Creative Web Design Agency",
-    description: "ZenonTec is a premium, high-converting web design and development agency crafting stunning user experiences and digital products.",
   },
 };
 

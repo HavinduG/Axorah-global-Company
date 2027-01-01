@@ -4,14 +4,12 @@ import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  Facebook,
-  Instagram,
-  Linkedin,
   MapPin,
   Mail,
   Phone,
   ExternalLink,
 } from "lucide-react";
+import { getSocialLinks } from "@/config/social";
 import { AcfData } from "@/lib/types";
 
 const contactDetails = [
@@ -22,24 +20,6 @@ const contactDetails = [
   },
   { title: "mail", text: "havindugayan@gmail.com", icon: Mail },
   { title: "phone number", text: "0704721009", icon: Phone },
-];
-
-const socialMediaLinks = [
-  {
-    name: "Facebook",
-    url: "https://web.facebook.com/profile.php?id=100074296403446",
-    icon: Facebook,
-  },
-  {
-    name: "Instagram",
-    url: "https://www.instagram.com/havindu.gayan",
-    icon: Instagram,
-  },
-  {
-    name: "LinkedIn",
-    url: "https://www.linkedin.com/in/havindu-ranathunga",
-    icon: Linkedin,
-  },
 ];
 
 const footerPageLinks = [
@@ -71,16 +51,9 @@ export const Footer = ({ acfData }: FooterProps) => {
       contact_details_: c.text,
     }));
 
-  // Links left blank in the CMS use the matching route above, or are hidden.
-  const socials = (
-    acfData?.social_media ||
-    socialMediaLinks.map((s) => ({
-      acf_fc_layout: "social_media",
-      social_media_icon: { url: "" },
-      social_media_link: s.url,
-    }))
-  ).filter((s) => s.social_media_link);
+  const socials = getSocialLinks(acfData);
 
+  // Links left blank in the CMS use the matching route above, or are hidden.
   const exploreLinks = (acfData?.footer_page_links || footerPageLinks)
     .map(({ page_name, page_link }) => ({
       page_name,
@@ -276,20 +249,20 @@ export const Footer = ({ acfData }: FooterProps) => {
             © {new Date().getFullYear()} ZenonTec. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            {socials.map((social, idx) => {
+            {socials.map((social) => {
               return (
                 <Link
-                  key={idx}
-                  href={social.social_media_link || "#"}
+                  key={social.url}
+                  href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-gray-400 hover:text-white transition-colors flex items-center justify-center gap-2 group w-10 h-10 rounded-full border border-white/10 hover:border-white/30 hover:bg-white/5"
-                  aria-label="Social Link"
+                  aria-label={social.label}
                 >
-                  {social.social_media_icon?.url ? (
+                  {social.iconUrl ? (
                     <imgloading="lazy"decoding="async"
-                      src={social.social_media_icon.url}
-                      alt="Social media"
+                      src={social.iconUrl}
+                      alt=""
                       className="w-5 h-5 object-contain group-hover:scale-110 transition-transform invert"
                     />
                   ) : (

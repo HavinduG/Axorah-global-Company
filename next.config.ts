@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
     // so it no longer blocks first render as a separate request.
     inlineCss: true,
   },
+  // Put page metadata in <head> for every visitor instead of streaming it into <body>.
+  htmlLimitedBots: /.*/,
+  async redirects() {
+    return [{ source: "/index", destination: "/", permanent: true }];
+  },
   images: {
     remotePatterns: [
       {

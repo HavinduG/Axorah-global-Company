@@ -4,7 +4,8 @@ import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 
-import { Facebook, Instagram, Linkedin, MapPin, Mail, Phone } from "lucide-react";
+import { ExternalLink, MapPin, Mail, Phone } from "lucide-react";
+import { getSocialLinks } from "@/config/social";
 import { AcfData } from "@/lib/types";
 
 // Fallback Data
@@ -12,12 +13,6 @@ const fallbackContactDetails = [
     { title: "Address", value: "233/3 Magammana ,Homagama ,10200 , Sri Lanka", href: null },
     { title: "Mail", value: "havindugayan@gmail.com", href: "mailto:havindugayan@gmail.com" },
     { title: "Phone Number", value: "0704721009", href: "tel:0704721009" }
-];
-
-const fallbackSocialMedias = [
-    { name: "facebook", link: "https://web.facebook.com/profile.php?id=100074296403446" },
-    { name: "instagram", link: "https://www.instagram.com/havindu.gayan" },
-    { name: "linkedin", link: "https://www.linkedin.com/in/havindu-ranathunga" }
 ];
 
 interface ContactHeroProps {
@@ -44,11 +39,7 @@ export const ContactHero = ({ acfData }: ContactHeroProps) => {
         contact_details_: c.value
     }));
 
-    const socials = acfData?.social_media || fallbackSocialMedias.map(s => ({
-        social_media_icon: { url: "" },
-        social_media_link: s.link,
-        social_media_name: s.name
-    }));
+    const socials = getSocialLinks(acfData);
 
     return (
         <section
@@ -146,7 +137,7 @@ systems that support real business growth.
                     </div>
 
                     {/* Social Media Links */}
-                    <motion.div
+                    {socials.length > 0 && <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6, delay: 0.5 }}
@@ -154,31 +145,23 @@ systems that support real business growth.
                     >
                         <h3 className="text-sm uppercase tracking-widest text-gray-500 font-medium mb-6">Follow Us</h3>
                         <div className="flex gap-6">
-                            {socials.map((social, index) => {
-                                const linkUrl = social.social_media_link;
-                                const linkStr = (linkUrl || "").toLowerCase();
-                                let IconComponent = Linkedin; // default
-                                if (linkStr.includes("facebook")) IconComponent = Facebook;
-                                else if (linkStr.includes("instagram")) IconComponent = Instagram;
-
-                                return (
-                                    <Link href={linkUrl || "#"} key={index} target="_blank" rel="noopener noreferrer">
-                                        <motion.div
-                                            whileHover={{ y: -5, scale: 1.1 }}
-                                            whileTap={{ scale: 0.95 }}
-                                            className="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-[#a78bfa]/30 transition-all duration-300 shadow-lg hover:shadow-[#a78bfa]/20 text-gray-400 group"
-                                        >
-                                            {social.social_media_icon?.url ? (
-                                                <img loading="lazy" decoding="async" src={social.social_media_icon.url} alt={"Social Profile"} className="w-6 h-6 filter invert opacity-80 group-hover:opacity-100" />
-                                            ) : (
-                                                <IconComponent size={24} className="group-hover:text-[#a78bfa] transition-colors duration-300" />
-                                            )}
-                                        </motion.div>
-                                    </Link>
-                                );
-                            })}
+                            {socials.map((social) => (
+                                <Link href={social.url} key={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.label}>
+                                    <motion.div
+                                        whileHover={{ y: -5, scale: 1.1 }}
+                                        whileTap={{ scale: 0.95 }}
+                                        className="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-[#a78bfa]/30 transition-all duration-300 shadow-lg hover:shadow-[#a78bfa]/20 text-gray-400 group"
+                                    >
+                                        {social.iconUrl ? (
+                                            <img loading="lazy" decoding="async" src={social.iconUrl} alt="" className="w-6 h-6 filter invert opacity-80 group-hover:opacity-100" />
+                                        ) : (
+                                            <ExternalLink size={24} className="group-hover:text-[#a78bfa] transition-colors duration-300" />
+                                        )}
+                                    </motion.div>
+                                </Link>
+                            ))}
                         </div>
-                    </motion.div>
+                    </motion.div>}
                 </div>
             </div>
 

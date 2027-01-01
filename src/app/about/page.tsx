@@ -1,6 +1,16 @@
 import { getHomePageData } from '@/lib/api';
 import { Navbar } from '@/components/layout/Navbar';
 import AboutClient from './AboutClient';
+import { ABOUT_SEO } from '@/config/seo';
+import { pageMetadata } from '@/lib/seo';
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+
+export async function generateMetadata() {
+    // Same request as the page below, so it is not fetched twice.
+    const data = await getHomePageData();
+    const image = data?.acf.about_small_images_?.[0]?.about_image;
+    return pageMetadata(ABOUT_SEO, image && typeof image === 'object' ? image : null);
+}
 
 export default async function AboutPage() {
     const data = await getHomePageData();
@@ -17,6 +27,7 @@ export default async function AboutPage() {
 
     return (
         <main className="min-h-screen bg-black">
+            <BreadcrumbJsonLd items={[{ name: 'About', path: '/about' }]} />
             <Navbar navItems={acf.nav_bar} logo={acf.header_logo} />
             <AboutClient
                 mainTitle={acf.about_main_title}

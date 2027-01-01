@@ -1,14 +1,25 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProjectBySlug, getHomePageData } from "@/lib/api";
 import { Navbar } from "@/components/layout/Navbar";
 import Link from "next/link";
 import Image from "next/image";
 import { wpImageSrc } from "@/lib/wpImage";
+import { projectMetadata } from "@/lib/seo";
+import { plainText } from "@/lib/text.mjs";
+import { PROJECT_SEO } from "@/config/seo";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 
 interface ProjectPageProps {
     params: Promise<{
         slug: string;
     }>;
+}
+
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
+    // Same request as the page below, so it is not fetched twice.
+    const project = await getProjectBySlug((await params).slug);
+    return project ? projectMetadata(project) : {};
 }
 
 export default async function ProjectPage(props: ProjectPageProps) {
@@ -26,6 +37,8 @@ export default async function ProjectPage(props: ProjectPageProps) {
 
     const { acf, title } = project;
     const displayTitle = title.rendered || acf.project_name;
+    const breadcrumbTitle = plainText(displayTitle);
+    const kind = PROJECT_SEO[project.slug]?.kind;
 
     // Create a combined gallery from the single image + the gallery arrays to ensure there's media
     let allImages = acf.project_gallery || [];
@@ -44,18 +57,24 @@ export default async function ProjectPage(props: ProjectPageProps) {
             {/* We reuse the Navbar, but without hero overlap if not needed. Or absolute atop. */}
             {/* It's usually safe to let Navbar position itself as it does on home */}
             <Navbar navItems={navItems} logo={headerLogo} />
+            <BreadcrumbJsonLd
+                items={[
+                    { name: "Projects", path: "/work" },
+                    { name: breadcrumbTitle, path: `/project/${project.slug}` },
+                ]}
+            />
 
             <div className="pt-32 pb-24 px-6 lg:px-12 max-w-[1400px] mx-auto pb-48">
 
                 {/* Breadcrumbs and Header */}
                 <div className="mb-12">
-                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
+                    <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-gray-500 mb-6">
                         <Link href="/" className="hover:text-white transition-colors">Home</Link>
                         <span>/</span>
-                        <span className="text-gray-400">Projects</span>
+                        <Link href="/work" className="text-gray-400 hover:text-white transition-colors">Projects</Link>
                         <span>/</span>
-                        <span className="text-white truncate">{displayTitle}</span>
-                    </div>
+                        <span className="text-white truncate" aria-current="page">{breadcrumbTitle}</span>
+                    </nav>
 
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                         <h1
@@ -114,6 +133,14 @@ export default async function ProjectPage(props: ProjectPageProps) {
                             <h3 className="text-lg font-medium mb-6">Project Details</h3>
 
                             <ul className="space-y-4 text-sm">
+                                {kind && (
+                                    <li className="flex justify-between items-center border-b border-white/10 pb-4">
+                                        <span className="text-gray-500">Type</span>
+                                        <span className="text-gray-200 text-right">
+                                            {kind === "concept" ? "Design concept" : "Client project"}
+                                        </span>
+                                    </li>
+                                )}
                                 <li className="flex justify-between items-center border-b border-white/10 pb-4">
                                     <span className="text-gray-500">Published</span>
                                     <span className="text-gray-200">{acf.publish_date || formattedDate}</span>
@@ -124,8 +151,14 @@ export default async function ProjectPage(props: ProjectPageProps) {
                                 </li>
                                 {acf.project_name && (
                                     <li className="flex justify-between items-center border-b border-white/10 pb-4">
-                                        <span className="text-gray-500">Client / Project</span>
+                                        <span className="text-gray-500">{kind === "concept" ? "Project" : "Client / Project"}</span>
                                         <span className="text-gray-200 text-right">{acf.project_name}</span>
+                                    </li>
+                                )}
+                                {acf.services && (
+                                    <li className="flex justify-between items-center gap-4 border-b border-white/10 pb-4">
+                                        <span className="text-gray-500">Services</span>
+                                        <span className="text-gray-200 text-right">{acf.services}</span>
                                     </li>
                                 )}
                                 {acf.industry && (
@@ -145,7 +178,7 @@ export default async function ProjectPage(props: ProjectPageProps) {
                             {/* Faux Call to action reflecting typical portfolio style */}
                             <div className="mt-8 pt-6 border-t border-white/10">
                                 <Link
-                                    href="/#contact"
+                                    href="/contact"
                                     className="block w-full py-4 rounded-xl bg-white text-black font-medium text-center hover:bg-gray-200 transition-colors"
                                 >
                                     Start a Project Like This

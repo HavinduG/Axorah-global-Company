@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Plus, Minus, ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -9,6 +9,7 @@ import { CapabilitiesHero } from "@/components/capabilities/CapabilitiesHero";
 import { ServiceCanvas } from "@/components/home/ServiceCanvas";
 import { SERVICE_PALETTES } from "@/components/home/servicePalettes";
 import { AcfServiceItem, AcfServiceSection } from "@/lib/types";
+import { ADDITIONAL_FAQS, type Faq } from "@/config/faqs";
 
 // --- Fallback colors for each service index (used when no color is provided by WP) ---
 // Accent per service, shared with the 3D scenes
@@ -162,8 +163,12 @@ export const ServicesClient = ({
     s.main_title.toLowerCase().includes("frequently asked") || s.main_title.toLowerCase().includes("faq"),
   );
 
-  const faqSteps = parseSteps(
-    faqSection?.service_description || "",
+  const faqKey = (faq: Faq) => faq.title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const faqSteps = [
+    ...parseSteps(faqSection?.service_description || ""),
+    ...ADDITIONAL_FAQS,
+  ].filter(
+    (faq: Faq, i, all) => all.findIndex((other) => faqKey(other) === faqKey(faq)) === i,
   );
 
   const [activeWhyChoose, setActiveWhyChoose] = useState(0);
@@ -492,7 +497,7 @@ export const ServicesClient = ({
             </motion.div>
 
             <div className="flex flex-col gap-4">
-              {faqSteps.map((step, index) => {
+              {faqSteps.map((step: Faq, index) => {
                 const isActive = activeFaq === index;
                 return (
                   <motion.div
@@ -501,54 +506,76 @@ export const ServicesClient = ({
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.4, delay: index * 0.05 }}
-                    onClick={() => setActiveFaq(isActive ? null : index)}
                     className={cn(
-                      "group cursor-pointer rounded-2xl border backdrop-blur-md transition-all duration-300 overflow-hidden",
+                      "group rounded-2xl border backdrop-blur-md transition-all duration-300 overflow-hidden",
                       isActive
                         ? "bg-zinc-900/60 border-white/20 shadow-[0_0_30px_rgba(59,130,246,0.1)]"
                         : "bg-zinc-900/30 border-white/5 hover:bg-zinc-900/50 hover:border-white/10"
                     )}
                   >
-                    <div className="p-6 flex items-center justify-between gap-4">
-                      <h3
-                        className={cn(
-                          "text-lg lg:text-xl font-medium transition-colors duration-300",
-                          isActive ? "text-white" : "text-gray-300 group-hover:text-white"
-                        )}
+                    <h3>
+                      <button
+                        type="button"
+                        id={`faq-question-${index}`}
+                        aria-expanded={isActive}
+                        aria-controls={`faq-answer-${index}`}
+                        onClick={() => setActiveFaq(isActive ? null : index)}
+                        className="w-full cursor-pointer rounded-2xl p-6 flex items-center justify-between gap-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500"
                       >
-                        {step.title}
-                      </h3>
-                      <div
-                        className={cn(
-                          "w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors duration-300",
-                          isActive
-                            ? "bg-blue-500 text-white"
-                            : "bg-white/5 text-gray-400 group-hover:bg-white/10 group-hover:text-white"
-                        )}
-                      >
-                        <motion.div
-                          animate={{ rotate: isActive ? 180 : 0 }}
-                          transition={{ duration: 0.3 }}
+                        <span
+                          className={cn(
+                            "text-lg lg:text-xl font-medium transition-colors duration-300",
+                            isActive ? "text-white" : "text-gray-300 group-hover:text-white"
+                          )}
                         >
-                          {isActive ? <Minus size={20} /> : <Plus size={20} />}
-                        </motion.div>
-                      </div>
-                    </div>
+                          {step.title}
+                        </span>
+                        <span
+                          className={cn(
+                            "w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors duration-300",
+                            isActive
+                              ? "bg-blue-500 text-white"
+                              : "bg-white/5 text-gray-400 group-hover:bg-white/10 group-hover:text-white"
+                          )}
+                        >
+                          <motion.span
+                            className="block"
+                            initial={false}
+                            animate={{ rotate: isActive ? 180 : 0 }}
+                            transition={{ duration: 0.3 }}
+                          >
+                            {isActive ? <Minus size={20} /> : <Plus size={20} />}
+                          </motion.span>
+                        </span>
+                      </button>
+                    </h3>
 
-                    <AnimatePresence initial={false}>
-                      {isActive && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3, ease: "easeInOut" }}
-                        >
-                          <div className="px-6 pb-6 text-gray-400 leading-relaxed font-light">
-                            {step.description}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    {/* Always rendered, so every answer is in the server HTML */}
+                    <motion.div
+                      id={`faq-answer-${index}`}
+                      role="region"
+                      aria-labelledby={`faq-question-${index}`}
+                      inert={!isActive}
+                      initial={false}
+                      animate={{ height: isActive ? "auto" : 0, opacity: isActive ? 1 : 0 }}
+                      transition={{ duration: 0.3, ease: "easeInOut" }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-6 pb-6 text-gray-400 leading-relaxed font-light">
+                        {step.description}
+                        {step.link && (
+                          <>
+                            {" "}
+                            <Link
+                              href={step.link.href}
+                              className="text-white underline underline-offset-4 hover:text-blue-400 transition-colors"
+                            >
+                              {step.link.label}
+                            </Link>
+                          </>
+                        )}
+                      </div>
+                    </motion.div>
                   </motion.div>
                 );
               })}

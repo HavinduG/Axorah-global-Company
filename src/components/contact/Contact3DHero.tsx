@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { LazyMount } from "@/components/ui/LazyMount";
 import { motion } from 'framer-motion';
+import { trackLeadSuccess } from "@/lib/leadEvent";
 
 const ContactScene = dynamic(() => import("./ContactScene"), { ssr: false });
 
@@ -11,6 +12,8 @@ export const Contact3DHero = () => {
     const [formData, setFormData] = useState({ name: '', email: '', service: '', message: '' });
     const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
     const [errorMessage, setErrorMessage] = useState('');
+    // State updates too late to stop a second submit in the same moment; a ref does not.
+    const sending = useRef(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         setFormData(prev => ({ ...prev, [e.target.id]: e.target.value }));
@@ -18,6 +21,7 @@ export const Contact3DHero = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (sending.current) return;
         
         // Custom validation to ensure feedback is visible
         if (!formData.name.trim() || !formData.email.trim() || !formData.service || !formData.message.trim()) {
@@ -26,6 +30,7 @@ export const Contact3DHero = () => {
             return;
         }
 
+        sending.current = true;
         setStatus('loading');
         setErrorMessage('');
 
@@ -38,7 +43,8 @@ export const Contact3DHero = () => {
             });
 
             const data = await res.json();
-            if (res.ok) {
+            if (res.ok && data.success === true) {
+                trackLeadSuccess();
                 setStatus('success');
                 setFormData({ name: '', email: '', service: '', message: '' });
                 // Reset status after a few seconds
@@ -50,6 +56,8 @@ export const Contact3DHero = () => {
         } catch (error) {
             setStatus('error');
             setErrorMessage('Failed to send message. Please try again later.');
+        } finally {
+            sending.current = false;
         }
     };
 

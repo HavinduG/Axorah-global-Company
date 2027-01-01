@@ -8,6 +8,8 @@ import { WorkSection } from "@/components/home/WorkSection";
 import { FeedbackSection } from "@/components/home/FeedbackSection";
 import { ProjectsSection } from "@/components/home/ProjectsSection";
 import { ShortSection } from "@/components/home/ShortSection";
+import { OrganizationJsonLd } from "@/components/seo/JsonLd";
+import { SITE_URL } from "@/config/seo";
 import { Metadata } from "next";
 
 const title = "ZenonTec | IT Solutions & Digital Marketing Company in Sri Lanka";
@@ -17,12 +19,12 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
-  // Explicit "/": the layout's "./" becomes "/index" when Vercel re-renders this page.
-  alternates: { canonical: "/" },
+  // Canonical and og:url are rendered in the page below: here "/" would lose its slash,
+  // and the layout's "./" becomes "/index" when Vercel re-renders this page.
+  alternates: { canonical: null },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "/",
     siteName: "ZenonTec",
     title,
     description,
@@ -55,6 +57,11 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen bg-black">
+      {/* React moves these two into <head> */}
+      <link rel="canonical" href={`${SITE_URL}/`} />
+      <meta property="og:url" content={`${SITE_URL}/`} />
+      <OrganizationJsonLd acf={acf} description={description} />
+
       <Navbar navItems={acf.nav_bar} logo={acf.header_logo} />
 
       {/* 

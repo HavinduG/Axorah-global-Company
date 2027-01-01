@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { getHomePageData, getPageBySlug } from "@/lib/api";
 import { Navbar } from "@/components/layout/Navbar";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { plainText } from "@/lib/text.mjs";
 
 export async function LegalPage({ slug }: { slug: string }) {
   const [page, homeData] = await Promise.all([
@@ -14,6 +16,7 @@ export async function LegalPage({ slug }: { slug: string }) {
 
   return (
     <main className="min-h-screen bg-black text-white">
+      <BreadcrumbJsonLd items={[{ name: plainText(page.title.rendered), path: `/${slug}` }]} />
       <Navbar
         navItems={homeData?.acf?.nav_bar || []}
         logo={homeData?.acf?.header_logo ?? false}

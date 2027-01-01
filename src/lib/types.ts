@@ -104,6 +104,7 @@ export interface AcfSocialMedia {
   social_media_icon: {
     url: string;
     alt?: string;
+    name?: string;
   };
   social_media_link: string;
 }
@@ -249,6 +250,7 @@ export interface ProjectAcf {
   status?: string;
   industry?: string;
   market?: string;
+  services?: string;
 }
 
 export interface WordPressProject {

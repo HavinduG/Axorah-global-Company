@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { ServicesClient } from "./ServicesClient";
 import { getHomePageData } from "@/lib/api";
 import { Navbar } from "@/components/layout/Navbar";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = {
   title: "IT Solutions & Digital Marketing Services | ZenonTec Sri Lanka",
@@ -53,6 +54,7 @@ export default async function ServicesPage() {
 
   return (
     <main className="min-h-screen bg-black">
+      <BreadcrumbJsonLd items={[{ name: "Services", path: "/services" }]} />
       <Navbar navItems={acf.nav_bar} logo={acf.header_logo} />
       <ServicesClient
         services={acf.services}
